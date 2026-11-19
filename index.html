@@ -332,6 +332,22 @@ a.pill.place { color: var(--infoFg); }
 .pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .pagehead > div { min-width: 0; display: flex; flex-direction: column; }
 .btn-acc { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--acc); color: #FFFFFF; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; margin-bottom: 2px; }
+.btn-soft { min-height: 44px; padding: 0 11px; border: 1px solid var(--border); border-radius: 22px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; margin-bottom: 2px; }
+.pagehead > .headbtns { display: flex; flex-direction: row; gap: 8px; align-items: flex-end; flex-shrink: 0; }
+.app[data-corner="sq"] .btn-soft { border-radius: 10px; }
+.fold { padding: 0; display: flex; flex-direction: column; }
+.foldhead { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; padding: 12px 18px; text-align: left; color: var(--ink); }
+.foldhead .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.foldhead .tx b { font-size: 17px; font-weight: 700; }
+.foldhead .tx span { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foldhead .chev { flex-shrink: 0; color: var(--muted); transition: transform .2s; }
+.foldhead .chev.open { transform: rotate(90deg); }
+.fold > .settings, .fold > .settings2 { padding-top: 0; animation: foldin .2s ease-out; }
+.fold.open > .foldhead { padding-bottom: 6px; }
+@keyframes foldin { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.foldall { border: 0; background: transparent; color: var(--accText); font-size: 15px; font-weight: 700; min-height: 44px; padding: 0 4px; margin-bottom: 2px; flex-shrink: 0; }
+.pdfcols { display: flex; flex-wrap: wrap; gap: 6px; }
+.pdfcols span { min-height: 32px; padding: 0 12px; border-radius: 16px; background: var(--card2); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; color: var(--muted2); }
 .toast { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100% - 32px)); padding: 12px 16px; border-radius: 18px; background: var(--hero); color: #FFFFFF; font-size: 14px; line-height: 1.4; box-shadow: 0 10px 28px rgba(17,19,24,0.28); animation: toastIn .25s ease-out; }
 .toast b { color: var(--accSoft); font-variant-numeric: tabular-nums; }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -792,6 +808,181 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   const Check = ({ color }) => html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=${color || '#FFFFFF'} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>`;
   const Chev = ({ open }) => html`<svg className=${'chev' + (open ? ' open' : '')} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>`;
   const Plus = () => html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>`;
+
+  // ---------- PDF de la lista de compras ----------
+  // Se crea aquí mismo, sin librerías ni internet: usa la Helvetica que traen todos los lectores de PDF (codificación WinAnsi).
+  const PDF_WR = '278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500'.split(',').map(Number);
+  const PDF_WB = '278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556'.split(',').map(Number);
+  const PDF_CP = { 8364: 128, 8218: 130, 402: 131, 8222: 132, 8230: 133, 8224: 134, 8225: 135, 710: 136, 8240: 137, 352: 138, 8249: 139, 338: 140, 381: 142, 8216: 145, 8217: 146, 8220: 147, 8221: 148, 8226: 149, 8211: 150, 8212: 151, 732: 152, 8482: 153, 353: 154, 8250: 155, 339: 156, 382: 158, 376: 159,
+    8722: 45, 8208: 45, 8209: 45, 160: 32, 8194: 32, 8195: 32, 8199: 32, 8201: 32, 8239: 32, 9: 32, 10: 32, 13: 32 };
+  const pdfCode = (ch) => { const u = ch.codePointAt(0); if (u >= 32 && u < 127) return u; if (u > 160 && u <= 255) return u; return PDF_CP[u] != null ? PDF_CP[u] : -1; };
+  // Texto → códigos de la fuente. Letras raras pierden el acento (ő → o); emojis y demás se quitan.
+  const pdfText = (s) => {
+    const out = [];
+    for (const ch of String(s == null ? '' : s).normalize('NFC')) {
+      let c = pdfCode(ch);
+      if (c < 0) { const b = ch.normalize('NFD').charAt(0); c = b !== ch ? pdfCode(b) : -1; }
+      if (c >= 0 && !(c === 32 && (!out.length || out[out.length - 1] === 32))) out.push(c);
+    }
+    while (out.length && out[out.length - 1] === 32) out.pop();
+    return out;
+  };
+  const pdfW = (codes, b, size) => { const W = b ? PDF_WB : PDF_WR; let t = 0; for (const c of codes) t += W[c - 32] || 556; return t * size / 1000; };
+  // Parte el texto en líneas que quepan en la columna. "anywhere" corta en cualquier letra (para enlaces largos).
+  const pdfWrap = (codes, b, size, maxW, maxLines, anywhere) => {
+    const W = b ? PDF_WB : PDF_WR; const cw = (c) => (W[c - 32] || 556) * size / 1000;
+    const lines = []; let line = []; let lw = 0;
+    const pushChars = (arr) => { for (const c of arr) { const w = cw(c); if (line.length && lw + w > maxW) { lines.push(line); line = []; lw = 0; if (c === 32) continue; } line.push(c); lw += w; } };
+    if (anywhere) pushChars(codes);
+    else {
+      const words = []; let cur = [];
+      for (const c of codes) { if (c === 32) { if (cur.length) words.push(cur); cur = []; } else cur.push(c); }
+      if (cur.length) words.push(cur);
+      const sp = cw(32);
+      for (const w of words) {
+        const ww = w.reduce((a, c) => a + cw(c), 0);
+        if (line.length && lw + sp + ww <= maxW) { line = line.concat([32], w); lw += sp + ww; continue; }
+        if (line.length) { lines.push(line); line = []; lw = 0; }
+        if (ww <= maxW) { line = w.slice(); lw = ww; } else pushChars(w);
+      }
+    }
+    if (line.length) lines.push(line);
+    if (!lines.length) lines.push([]);
+    if (lines.length <= maxLines) return lines;
+    const keep = lines.slice(0, maxLines); let last = keep[maxLines - 1].slice();
+    while (last.length && pdfW(last, b, size) + cw(133) > maxW) last.pop();
+    while (last.length && last[last.length - 1] === 32) last.pop();
+    keep[maxLines - 1] = last.concat([133]);
+    return keep;
+  };
+  const pdfStr = (codes) => { let s = '('; for (const c of codes) s += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : c < 32 || c > 126 ? '\\' + c.toString(8).padStart(3, '0') : String.fromCharCode(c); return s + ')'; };
+  const pdfURL = (u) => { const s = String(u || '').trim(); return (/^https?:\/\//i.test(s) ? s : 'https://' + s.replace(/^\/+/, '')).replace(/[^\x21-\x7e]/gu, (ch) => { try { return encodeURIComponent(ch); } catch (e) { return ''; } }); };
+  const pdfN = (v) => String(Math.round(v * 100) / 100);
+
+  // o = { title, subtitle, footer, accent: [r,g,b], landscape, sumCol, cols: [{ key, label, w, align, bold, anywhere, maxLines }],
+  //       sections: [{ title, info, empty, rows: [{ gray, cells: { key: { t, url, muted } } }], totals: [[texto, valor, gris]] }], grand: [texto, valor] }
+  function shoppingPDF(o) {
+    const PW = o.landscape ? 841.89 : 595.28, PH = o.landscape ? 595.28 : 841.89;
+    const M = 40, MB = 52, CW = PW - 2 * M;
+    const fixed = o.cols.reduce((a, c) => a + (c.w || 0), 0);
+    const flexN = o.cols.filter((c) => !c.w).length || 1;
+    let cx = M;
+    const cols = o.cols.map((c) => { const q = Object.assign({}, c, { w: c.w || (CW - fixed) / flexN, x: cx }); cx += q.w; return q; });
+    const PX = 6, PY = 6, FS = 9.5, LH = 12.4, HFS = 8.5, HEADH = 22;
+    const INK = '0.07 0.075 0.094', MUT = '0.4 0.42 0.47', LINE = '0.87 0.88 0.9', HEAD = '0.945 0.95 0.96';
+    const ACC = (o.accent || [47, 75, 255]).map((v) => (v / 255).toFixed(3)).join(' ');
+    const pages = []; let cur = null; let y = 0;
+    const op = (s) => cur.ops.push(s);
+    const newPage = () => { cur = { ops: [], links: [] }; pages.push(cur); y = M; };
+    // y se mide desde arriba de la hoja; el PDF lo mide desde abajo.
+    const text = (codes, x, base, size, bold, color) => { if (codes.length) op('BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf ' + color + ' rg ' + pdfN(x) + ' ' + pdfN(PH - base) + ' Td ' + pdfStr(codes) + ' Tj ET'); };
+    const rect = (x, top, w, h, color) => op(color + ' rg ' + pdfN(x) + ' ' + pdfN(PH - top - h) + ' ' + pdfN(w) + ' ' + pdfN(h) + ' re f');
+    const hline = (x1, x2, at, color, lw) => op(color + ' RG ' + lw + ' w ' + pdfN(x1) + ' ' + pdfN(PH - at) + ' m ' + pdfN(x2) + ' ' + pdfN(PH - at) + ' l S');
+    const drawHead = () => {
+      rect(M, y, CW, HEADH, HEAD);
+      cols.forEach((c) => { const t = pdfText(c.label); text(t, c.align === 'r' ? c.x + c.w - PX - pdfW(t, true, HFS) : c.x + PX, y + 14.6, HFS, true, MUT); });
+      y += HEADH;
+    };
+    const layoutRow = (r) => {
+      const cells = cols.map((c) => {
+        const cell = r.cells[c.key] || {};
+        const empty = cell.t == null || String(cell.t).trim() === '';
+        const bold = !!c.bold && !empty;
+        const lines = pdfWrap(pdfText(empty ? '—' : cell.t), bold, FS, c.w - 2 * PX, c.maxLines || 8, !!c.anywhere && !empty);
+        return { c, cell, lines, empty, bold };
+      });
+      return { cells, h: Math.max(1, ...cells.map((q) => q.lines.length)) * LH + 2 * PY + 1 };
+    };
+    const drawRow = (r, L) => {
+      L.cells.forEach(({ c, cell, lines, empty, bold }) => {
+        const url = !empty && cell.url;
+        const color = empty || r.gray || cell.muted ? MUT : url ? ACC : INK;
+        let maxw = 0;
+        lines.forEach((ln, i) => {
+          const tw = pdfW(ln, bold, FS); maxw = Math.max(maxw, tw);
+          const x = c.align === 'r' ? c.x + c.w - PX - tw : c.x + PX;
+          const base = y + PY + 9.4 + i * LH;
+          text(ln, x, base, FS, bold, color);
+          if (url) hline(x, x + tw, base + 1.7, color, 0.5);
+        });
+        if (url) cur.links.push([c.x + PX - 2, y + PY - 1, c.x + PX + maxw + 2, y + PY + lines.length * LH + 2, pdfURL(cell.url)]);
+      });
+      y += L.h;
+      hline(M, M + CW, y, LINE, 0.6);
+    };
+    const sumC = cols.find((c) => c.key === o.sumCol) || cols[cols.length - 1];
+    const totalLine = (label, value, color, size) => {
+      const lt = pdfText(label), vt = pdfText(value);
+      text(lt, sumC.x - PX - pdfW(lt, true, size), y + 15, size, true, color);
+      text(vt, sumC.x + sumC.w - PX - pdfW(vt, true, size), y + 15, size, true, color);
+      y += 22;
+    };
+
+    newPage();
+    text(pdfText(o.title), M, y + 20, 21, true, INK);
+    y += 30;
+    if (o.subtitle) { text(pdfText(o.subtitle), M, y + 10, 10, false, MUT); y += 18; }
+    rect(M, y, 34, 3, ACC);
+    y += 18;
+
+    o.sections.forEach((s, si) => {
+      const Ls = s.rows.map(layoutRow);
+      if (si > 0) y += 16;
+      if (y + 26 + HEADH + (Ls.length ? Ls[0].h : 26) > PH - MB) newPage();
+      text(pdfText(s.title), M, y + 14, 13, true, INK);
+      if (s.info) { const t = pdfText(s.info); text(t, M + CW - pdfW(t, false, 9.5), y + 14, 9.5, false, MUT); }
+      y += 24;
+      drawHead();
+      if (!Ls.length) { text(pdfText(s.empty || 'Nada en esta lista.'), M + PX, y + PY + 9.4, FS, false, MUT); y += LH + 2 * PY + 1; hline(M, M + CW, y, LINE, 0.6); }
+      Ls.forEach((L, i) => {
+        if (y + L.h > PH - MB) { newPage(); text(pdfText(s.title + ' (continúa)'), M, y + 12, 10.5, true, MUT); y += 20; drawHead(); }
+        drawRow(s.rows[i], L);
+      });
+      (s.totals || []).forEach((tt) => { if (y + 22 > PH - MB) newPage(); totalLine(tt[0], tt[1], tt[2] ? MUT : INK, FS); });
+    });
+    if (o.grand) {
+      if (y + 40 > PH - MB) newPage();
+      y += 10;
+      hline(M, M + CW, y, ACC, 1.2);
+      y += 4;
+      totalLine(o.grand[0], o.grand[1], INK, 11);
+    }
+    pages.forEach((pg, i) => {
+      cur = pg;
+      text(pdfText(o.footer || ''), M, PH - 26, 8, false, MUT);
+      const pn = pdfText('Página ' + (i + 1) + ' de ' + pages.length);
+      text(pn, PW - M - pdfW(pn, false, 8), PH - 26, 8, false, MUT);
+    });
+
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+    const u16 = (s) => { let h = '<FEFF'; const t = String(s || ''); for (let i = 0; i < t.length; i++) h += t.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase(); return h + '>'; };
+    const now = new Date(); const p2 = (n) => String(n).padStart(2, '0');
+    objs.push('<< /Title ' + u16(o.title) + ' /Creator (Mi mes) /Producer (Mi mes) /CreationDate (D:' + now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds()) + ') >>');
+    const kids = [];
+    pages.forEach((pg) => {
+      const content = pg.ops.join('\n');
+      objs.push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+      const cId = objs.length;
+      const annots = pg.links.map((l) => {
+        objs.push('<< /Type /Annot /Subtype /Link /Rect [' + [l[0], PH - l[3], l[2], PH - l[1]].map(pdfN).join(' ') + '] /Border [0 0 0] /A << /Type /Action /S /URI /URI ' + pdfStr(Array.from(l[4], (ch) => ch.charCodeAt(0))) + ' >> >>');
+        return objs.length + ' 0 R';
+      });
+      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfN(PW) + ' ' + pdfN(PH) + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + cId + ' 0 R' + (annots.length ? ' /Annots [' + annots.join(' ') + ']' : '') + ' >>');
+      kids.push(objs.length + ' 0 R');
+    });
+    objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+    let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+    const offs = objs.map((s, i) => { const at = out.length; out += (i + 1) + ' 0 obj\n' + s + '\nendobj\n'; return at; });
+    const xref = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + offs.map((n) => String(n).padStart(10, '0') + ' 00000 n \n').join('');
+    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R /Info 5 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    const bytes = new Uint8Array(out.length);
+    for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    return bytes;
+  }
+
   const Pencil = () => html`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg>`;
 
   // ---------- Ordenar arrastrando (mantener pulsado) ----------
@@ -892,6 +1083,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const [edit, setEdit] = useState(null);
     const [dEdit, setDEdit] = useState(null);
     const [cEdit, setCEdit] = useState(null);
+    const [pdfOpt, setPdfOpt] = useState(null);
     const [drafts, setDrafts] = useState({});
     const [sysDark, setSysDark] = useState(() => { try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } });
     const fileRef = useRef(null);
@@ -1039,7 +1231,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const openCap = (x) => setCEdit(x
       ? { id: x.id, name: x.name, amount: rs(x.amount), where: x.where || '', link: x.link || '', imp: x.imp, mi: x.mi, date: x.date || '', cat: x.cat || 'capricho' }
       : { id: null, name: '', amount: '', where: '', link: '', imp: 2, mi: null, date: '', cat: compCat });
-    const closeAll = () => { setEdit(null); setDEdit(null); setCEdit(null); };
+    const closeAll = () => { setEdit(null); setDEdit(null); setCEdit(null); setPdfOpt(null); };
 
     const mkRow = (en) => {
       const x = en.src;
@@ -1148,7 +1340,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       else if (cEdit && cEdit.id) change((d) => Object.assign({}, d, { caprichos: d.caprichos.filter((x) => x.id !== cEdit.id) }));
       closeAll();
     };
-    const saveSheet = () => { if (edit) saveItem(); else if (dEdit) saveDeuda(); else if (cEdit) saveCap(); };
+    const saveSheet = () => { if (edit) saveItem(); else if (dEdit) saveDeuda(); else if (cEdit) saveCap(); else if (pdfOpt) exportPDF(); };
 
     // ---------- Pantallas ----------
     const group = (title, value, valueInc, rows) => html`<section className="card group" aria-label=${title}>
@@ -1327,8 +1519,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const isCasa = compCat === 'casa';
     const countCat = (cat) => data.caprichos.filter((x) => !x.bought && (x.cat || 'capricho') === cat).length;
     const capList = 'compras-' + compCat;
-    const capBase = data.caprichos.filter((x) => !x.bought && inCat(x));
-    const capPend = capSort === 'manual' || (dragState && dragState.list === capList) ? ordered(capList, capBase, (x) => x.id) : capBase.slice().sort((a, b) => (capSort === 'imp' ? (b.imp - a.imp) || (whenKey(a) - whenKey(b)) : (whenKey(a) - whenKey(b)) || (b.imp - a.imp)));
+    // Lo pendiente de una lista, en el mismo orden que se ve en pantalla.
+    const capSorted = (cat) => {
+      const lst = 'compras-' + cat;
+      const base = data.caprichos.filter((x) => !x.bought && (x.cat || 'capricho') === cat);
+      return capSort === 'manual' || (dragState && dragState.list === lst) ? ordered(lst, base, (x) => x.id) : base.slice().sort((a, b) => (capSort === 'imp' ? (b.imp - a.imp) || (whenKey(a) - whenKey(b)) : (whenKey(a) - whenKey(b)) || (b.imp - a.imp)));
+    };
+    const capPend = capSorted(compCat);
     const capBought = data.caprichos.filter((x) => x.bought && inCat(x));
     const linkRe = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i;
     // Mes en el que se apunta una compra: el que estás viviendo ahora.
@@ -1382,9 +1579,81 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       if (cx && cx.bought) { toggleBought(cx); return; }
       change((d) => { const per = d.periods.slice(); removeCompra(per, { id: it.compra }); return Object.assign({}, d, { periods: per }); });
     };
+    // Exportar las listas de compras a un PDF con tabla
+    const LISTNAME = { capricho: 'Caprichos', casa: 'Cosas para casa' };
+    const capBoughtOf = (cat) => data.caprichos.filter((x) => x.bought && (x.cat || 'capricho') === cat);
+    const openPdf = () => {
+      const last = prefs.pdf || {};
+      setPdfOpt({ list: last.list === 'ambas' ? 'ambas' : compCat, bought: !!last.bought, when: !!last.when, imp: !!last.imp });
+    };
+    const pdfCats = (o) => (o.list === 'ambas' ? ['capricho', 'casa'] : [o.list]);
+    const exportPDF = async () => {
+      const o = pdfOpt; if (!o) return;
+      const cats = pdfCats(o);
+      const land = o.when || o.imp;
+      const nn = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+      const isURL = (u) => /^https?:\/\//i.test(u) || linkRe.test(u);
+      const short = (u) => u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
+      const whenTxt = (x) => { if (x.date) { const d = pd(x.date); return d.getDate() + ' ' + miShort(miOf(d), CURY); } return x.mi != null ? cap(miName(x.mi, CURY)) : ''; };
+      const cols = [{ key: 'n', label: '#', w: 28, align: 'r' }, { key: 'name', label: 'Nombre' }, { key: 'price', label: 'Precio', w: 68, align: 'r', bold: true }, { key: 'where', label: 'Dónde comprarlo', w: land ? 150 : 116 }]
+        .concat(o.when ? [{ key: 'when', label: 'Cuándo', w: 72 }] : [])
+        .concat(o.imp ? [{ key: 'imp', label: 'Importancia', w: 78 }] : [])
+        .concat([{ key: 'link', label: 'Enlace', w: land ? 200 : 148, anywhere: true, maxLines: 3 }]);
+      const rowOf = (x, i) => {
+        const w = (x.where || '').trim(); const l = (x.link || '').trim();
+        const wl = w && !/\s/.test(w) && isURL(w); const ll = l && !/\s/.test(l) && isURL(l);
+        return { gray: !!x.bought, cells: {
+          n: { t: String(i + 1), muted: true },
+          name: { t: (x.name || 'Sin nombre') + (x.bought ? ' (comprado)' : '') },
+          price: { t: fmt(x.amount) + ' €' },
+          where: wl ? { t: short(w).split('/')[0], url: w } : { t: w },
+          when: { t: whenTxt(x) },
+          imp: { t: (IMP[x.imp] || IMP[2])[0] },
+          link: ll ? { t: short(l), url: l } : { t: l } } };
+      };
+      let grand = 0;
+      const sections = cats.map((cat) => {
+        const pend = capSorted(cat); const bought = o.bought ? capBoughtOf(cat) : [];
+        const sp = pend.reduce((a, x) => a + x.amount, 0); const sb = bought.reduce((a, x) => a + x.amount, 0);
+        grand += sp;
+        const totals = [[bought.length ? 'Total pendiente' : 'Total', fmt(sp) + ' €']];
+        if (bought.length) totals.push(['Ya comprado', fmt(sb) + ' €', true]);
+        return { title: LISTNAME[cat], info: nn(pend.length, 'cosa pendiente', 'cosas pendientes') + (bought.length ? ' · ' + nn(bought.length, 'comprada', 'compradas') : ''),
+          rows: pend.concat(bought).map(rowOf), totals, empty: 'Nada pendiente en esta lista.' };
+      });
+      const t = today();
+      const order = { imp: 'ordenado por importancia', fecha: 'ordenado por fecha', manual: 'en mi orden' }[capSort] || '';
+      let bytes;
+      try {
+        bytes = shoppingPDF({ title: 'Lista de compras', subtitle: (cats.length > 1 ? 'Caprichos y cosas para casa' : LISTNAME[cats[0]]) + ' · ' + t.getDate() + ' de ' + MONTHS[t.getMonth()] + ' de ' + t.getFullYear() + ' · ' + order,
+          footer: 'Mi mes · Lista de compras', accent: hexRGB(acc[0]), landscape: land, sumCol: 'price', cols, sections, grand: cats.length > 1 ? ['Total de las dos listas', fmt(grand) + ' €'] : null });
+      } catch (e) { showToast('No se pudo crear el PDF.'); return; }
+      const name = 'compras-' + (cats.length > 1 ? '' : cats[0] === 'casa' ? 'casa-' : 'caprichos-') + iso(t) + '.pdf';
+      setPrefs({ pdf: { list: o.list === 'ambas' ? 'ambas' : 'una', bought: o.bought, when: o.when, imp: o.imp } });
+      setPdfOpt(null);
+      try {
+        const file = new File([bytes], name, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Lista de compras' });
+          showToast('PDF listo: ' + name);
+          return;
+        }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try {
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        showToast('PDF descargado: ' + name);
+      } catch (e) { showToast('No se pudo guardar el PDF en este dispositivo.'); }
+    };
     const caprichosScreen = html`<div className="wrap" key="caprichos">
       <header className="pagehead"><div><span className="eyebrow">Lo que quiero o necesito comprar</span><h1 className="h1">Compras</h1></div>
-        <button className="btn-acc" onClick=${() => openCap(null)}><${Plus} />Añadir</button></header>
+        <div className="headbtns">
+          <button className="btn-soft" onClick=${openPdf} aria-label="Exportar las listas a PDF"><${Icon} size="17"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 11v6M9 14l3 3 3-3"></path><//>PDF</button>
+          <button className="btn-acc" onClick=${() => openCap(null)}><${Plus} />Añadir</button>
+        </div></header>
       <div className="segctl" role="group" aria-label="Lista" style=${{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', background: 'var(--card)' }}>
         <button aria-pressed=${!isCasa ? 'true' : 'false'} onClick=${() => setCompCat('capricho')} style=${!isCasa ? { background: 'var(--solid)', color: 'var(--onSolid)' } : null}>Caprichos${countCat('capricho') ? ' · ' + countCat('capricho') : ''}</button>
         <button aria-pressed=${isCasa ? 'true' : 'false'} onClick=${() => setCompCat('casa')} style=${isCasa ? { background: 'var(--solid)', color: 'var(--onSolid)' } : null}>Cosas casa${countCat('casa') ? ' · ' + countCat('casa') : ''}</button>
@@ -1457,19 +1726,41 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { key: 'puntuales', title: 'Puntuales ya terminados', sub: puntDoneN ? plural(puntDoneN, 'gasto de varios meses acabado', 'gastos de varios meses acabados') : 'Ninguno terminado', count: puntDoneN,
         run: () => change((d) => Object.assign({}, d, { fijos: d.fijos.filter((f) => !(f.end != null && f.end < CURMI)) })), done: 'Puntuales terminados borrados.' }
     ];
+    // Secciones de Ajustes que se recogen y se despliegan (se recuerda cuáles dejaste abiertas)
+    const folds = prefs.fold || {};
+    const FOLD_IDS = ['temas', 'apariencia', 'letra', 'principal', 'barra', 'limpiar', 'datos'];
+    const anyOpen = FOLD_IDS.some((k) => folds[k]);
+    const fold = (id, title, sub, cls, body) => {
+      const open = !!folds[id];
+      return html`<section className=${'card fold' + (open ? ' open' : '')} aria-label=${title} key=${id}>
+        <button className="foldhead" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setPrefs({ fold: Object.assign({}, folds, { [id]: !open }) })}>
+          <span className="tx"><b>${title}</b><span>${sub}</span></span><${Chev} open=${open} /></button>
+        ${open ? html`<div className=${cls}>${body}</div>` : null}
+      </section>`;
+    };
+    const thOn = THEMES.find((th) => prefs.mode === th.p.mode && prefs.bgId === th.p.bgId && (prefs.hero || 'negro') === th.p.hero && prefs.accent === th.p.accent);
+    const subTemas = thOn ? 'Ahora: ' + thOn.name : 'Ahora: a tu manera';
+    const subApar = ({ light: 'Claro', dark: 'Oscuro', black: 'Negro', system: 'Sistema' }[prefs.mode] || 'Sistema')
+      + ' · ' + (prefs.bgId === 'custom' ? 'fondo a tu color' : 'fondo ' + (BGS.find((x) => x.id === prefs.bgId) || BGS[0]).name.toLowerCase())
+      + ' · ' + (prefs.accent === 'custom' ? 'botones a tu color' : 'botones ' + (ACCENTS.find((x) => x[0] === prefs.accent) || ACCENTS[0])[2].toLowerCase());
+    const subLetra = (FONTS.find((x) => x[0] === (prefs.font || 'mimes')) || FONTS[0])[1] + ' · ' + ({ s: 'pequeña', m: 'normal', l: 'grande' }[prefs.size || 'm']) + ' · ' + (prefs.corner === 'sq' ? 'esquinas rectas' : 'esquinas redondeadas');
+    const subPrin = 'Cobro el día ' + (prefs.diaCobro || '—') + (prefs.showFormula ? ' · con la operación' : '') + (prefs.hide ? ' · cantidades ocultas' : '') + (prefs.colAmt ? ' · gastos en rojo' : '');
+    const subBarra = 'Transparencia ' + ({ 1: 'opaca', 2: 'media', 3: 'alta', 4: 'máxima' }[prefs.glass || 2]);
+    const cleanN = cleanRows.reduce((t, r) => t + r.count, 0);
+    const subLimpiar = cleanN ? 'Hay cosas antiguas que puedes borrar' : 'Todo limpio';
+    const subDatos = 'Copia de seguridad en Archivos o iCloud';
     const ajustesScreen = html`<div className="wrap" key="ajustes">
-      <header><span className="eyebrow">A tu gusto</span><h1 className="h1">Ajustes</h1></header>
-      <section className="card settings" aria-label="Temas rápidos">
-        <h2>Temas rápidos</h2>
-        <p className="note" style=${{ margin: '-4px 0 0' }}>Cambian de golpe el modo y los colores. Después puedes retocar lo que quieras.</p>
+      <header className="pagehead"><div><span className="eyebrow">A tu gusto</span><h1 className="h1">Ajustes</h1></div>
+        <button className="foldall" onClick=${() => setPrefs({ fold: FOLD_IDS.reduce((o, k) => Object.assign(o, { [k]: !anyOpen }), {}) })}>${anyOpen ? 'Recoger todo' : 'Desplegar todo'}</button></header>
+      ${fold('temas', 'Temas rápidos', subTemas, 'settings', html`
+        <p className="note">Cambian de golpe el modo y los colores. Después puedes retocar lo que quieras.</p>
         <div className="themes">${THEMES.map((th) => {
           const on = prefs.mode === th.p.mode && prefs.bgId === th.p.bgId && (prefs.hero || 'negro') === th.p.hero && prefs.accent === th.p.accent;
           return html`<button key=${th.id} className="themechip" aria-pressed=${on ? 'true' : 'false'} onClick=${() => setPrefs(th.p)}>
             <span className="dots">${th.dots.map((dc, k) => html`<i key=${k} style=${{ background: dc }}></i>`)}</span>${th.name}</button>`;
         })}</div>
-      </section>
-      <section className="card settings" aria-label="Apariencia">
-        <h2>Apariencia</h2>
+      `)}
+      ${fold('apariencia', 'Apariencia', subApar, 'settings', html`
         <div className="fgroup" role="group" aria-label="Modo"><span className="lb">Modo</span>
           <div className="segctl" style=${{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
             ${[['light', 'Claro'], ['dark', 'Oscuro'], ['black', 'Negro'], ['system', 'Sistema']].map((m) => html`<button key=${m[0]} aria-pressed=${prefs.mode === m[0] ? 'true' : 'false'} onClick=${() => setPrefs({ mode: m[0] })}>${m[1]}</button>`)}
@@ -1492,9 +1783,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             <label className="acc colorpick" aria-pressed=${prefs.accent === 'custom' ? 'true' : 'false'} style=${prefs.accent === 'custom' && prefs.accentC ? { background: prefs.accentC } : null}>
               <input type="color" aria-label="Elegir color de los botones" value=${prefs.accentC || '#2F4BFF'} onInput=${(e) => setPrefs({ accent: 'custom', accentC: e.target.value })} onChange=${(e) => setPrefs({ accent: 'custom', accentC: e.target.value })} /></label></div>
           <span className="note">El círculo de colores abre la paleta para elegir el tono exacto.</span></div>
-      </section>
-      <section className="card settings" aria-label="Letra">
-        <h2>Letra</h2>
+      `)}
+      ${fold('letra', 'Letra', subLetra, 'settings', html`
         <div className="fgroup" role="group" aria-label="Tipo de letra"><span className="lb">Tipo de letra</span>
           <div className="fontchips">${FONTS.map((fo) => html`<button key=${fo[0]} className="fontchip" aria-pressed=${(prefs.font || 'mimes') === fo[0] ? 'true' : 'false'} onClick=${() => setPrefs({ font: fo[0] })}><b style=${{ fontFamily: fo[2] }}>12,50</b><span>${fo[1]}</span></button>`)}</div></div>
         <div className="fgroup" role="group" aria-label="Tamaño del texto"><span className="lb">Tamaño del texto</span>
@@ -1505,9 +1795,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           <div className="segctl" style=${{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
             ${[['round', 'Redondeadas'], ['sq', 'Más rectas']].map((m) => html`<button key=${m[0]} aria-pressed=${(prefs.corner || 'round') === m[0] ? 'true' : 'false'} onClick=${() => setPrefs({ corner: m[0] })}>${m[1]}</button>`)}
           </div></div>
-      </section>
-      <section className="card settings2" aria-label="Pantalla principal">
-        <h2>Pantalla principal</h2>
+      `)}
+      ${fold('principal', 'Pantalla principal', subPrin, 'settings2', html`
         ${toggleRow(prefs.showFormula, () => setPrefs({ showFormula: !prefs.showFormula }), 'Mostrar la operación', 'La cuenta tipo Notas, bajo el total')}
         ${toggleRow(prefs.hide, () => setPrefs({ hide: !prefs.hide }), 'Ocultar cantidades', 'Para mirar la app delante de otros')}
         ${toggleRow(prefs.colAmt, () => setPrefs({ colAmt: !prefs.colAmt }), 'Gastos en rojo', 'Los ingresos ya salen en verde')}
@@ -1515,18 +1804,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           <span className="tx"><label htmlFor="diacobro" style=${{ fontSize: '15px', fontWeight: 600 }}>Día de cobro habitual</label><span>Se usa al crear un mes nuevo</span></span>
           <input id="diacobro" className="daycob" inputMode="numeric" value=${prefs.diaCobro} onChange=${(e) => setPrefs({ diaCobro: e.target.value.replace(/[^0-9]/g, '').slice(0, 2) })} />
         </div>
-      </section>
+      `)}
       <button className="btn-line" onClick=${() => setPrefs({ mode: 'system', bgId: 'neutro', hero: 'negro', accent: '#2F4BFF', showFormula: true, hide: false, font: 'mimes', size: 'm', corner: 'round', colAmt: false })}>Restablecer apariencia</button>
-      <section className="card settings" aria-label="Barra inferior">
-        <h2>Barra inferior</h2>
+      ${fold('barra', 'Barra inferior', subBarra, 'settings', html`
         <div className="fgroup" role="group" aria-label="Transparencia de la barra"><span className="lb">Transparencia</span>
           <div className="segctl glasslv" style=${{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
             ${[[1, 'Opaca'], [2, 'Media'], [3, 'Alta'], [4, 'Máxima']].map((g) => html`<button key=${g[0]} aria-pressed=${(prefs.glass || 2) === g[0] ? 'true' : 'false'} onClick=${() => setPrefs({ glass: g[0] })}>${g[1]}</button>`)}
           </div>
           <span className="note">Cuanto más transparente, más se ve lo que pasa por detrás de la barra.</span></div>
-      </section>
-      <section className="card settings2" aria-label="Limpiar">
-        <h2>Limpiar</h2>
+      `)}
+      ${fold('limpiar', 'Limpiar', subLimpiar, 'settings2', html`
         <p className="note" style=${{ padding: '2px 0 6px' }}>Antes de borrar, haz una copia por si acaso. Toca dos veces para confirmar.</p>
         <div className="clean">
           ${cleanRows.map((cr) => html`<div className="clean-row" key=${cr.key}>
@@ -1534,16 +1821,15 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             <button disabled=${cr.count === 0} className=${confirmClean === cr.key ? 'sure' : ''} onClick=${() => { if (confirmClean === cr.key) { cr.run(); setConfirmClean(null); setBackupMsg(cr.done); } else setConfirmClean(cr.key); }}>${confirmClean === cr.key ? '¿Seguro? Borrar' : 'Borrar'}</button>
           </div>`)}
         </div>
-      </section>
-      <section className="card settings2" aria-label="Tus datos">
-        <h2>Tus datos</h2>
+      `)}
+      ${fold('datos', 'Tus datos', subDatos, 'settings2', html`
         <p className="note" style=${{ padding: '4px 0 6px' }}>Se guardan solo en este iPhone, no en internet. Haz una copia de vez en cuando y guárdala en Archivos o iCloud: si cambias de móvil o borras la app, con ella lo recuperas todo.</p>
         <div className="backup">
           <button className="btn-line" onClick=${exportBackup}>Hacer copia</button>
           <label className="btn-line filebtn">Cargar copia<input ref=${fileRef} type="file" onChange=${importBackup} aria-label="Elegir archivo de copia" /></label>
         </div>
         ${backupMsg ? html`<p className="okmsg" role="status">${backupMsg}</p>` : null}
-      </section>
+      `)}
     </div>`;
 
     // ---------- Ficha ----------
@@ -1628,6 +1914,29 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           <input id="c-date" className="date" type="date" value=${cEdit.date} onChange=${(e) => { const v = e.target.value; setCEdit(Object.assign({}, cEdit, v ? { date: v, mi: miOf(pd(v)) } : { date: '' })); }} />
         </div>
       <//>`;
+    } else if (pdfOpt) {
+      sheetTitle = 'Exportar a PDF';
+      const cats = pdfCats(pdfOpt);
+      const pendN = cats.reduce((a, k) => a + capSorted(k).length, 0);
+      const pendT = cats.reduce((a, k) => a + capSorted(k).reduce((b, x) => b + x.amount, 0), 0);
+      const boughtN2 = pdfOpt.bought ? cats.reduce((a, k) => a + capBoughtOf(k).length, 0) : 0;
+      const setO = (patch) => setPdfOpt(Object.assign({}, pdfOpt, patch));
+      sheetBody = html`<${React.Fragment}>
+        <div className="fld" role="group" aria-label="Lista"><span className="lbl">¿Qué lista?</span>
+          <div className="segctl" style=${{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+            ${[['capricho', 'Caprichos'], ['casa', 'Cosas casa'], ['ambas', 'Las dos']].map((q) => html`<button key=${q[0]} aria-pressed=${pdfOpt.list === q[0] ? 'true' : 'false'} onClick=${() => setO({ list: q[0] })} style=${{ fontSize: '14px' }}>${q[1]}</button>`)}
+          </div></div>
+        <div className="fld"><span className="lbl">Columnas de la tabla</span>
+          <div className="pdfcols">${['Nombre', 'Precio', 'Dónde comprarlo', 'Enlace'].map((k) => html`<span key=${k}><${Check} color="currentColor" />${k}</span>`)}</div></div>
+        <div>
+          ${toggleRow(pdfOpt.when, () => setO({ when: !pdfOpt.when }), 'Añadir «Cuándo»', 'El mes o el día en que lo comprarías')}
+          ${toggleRow(pdfOpt.imp, () => setO({ imp: !pdfOpt.imp }), 'Añadir «Importancia»', 'Importante, Me apetece o Sin prisa')}
+          ${toggleRow(pdfOpt.bought, () => setO({ bought: !pdfOpt.bought }), 'Incluir lo ya comprado', 'Sale en gris al final de cada lista')}
+        </div>
+        <p className="note">${pendN + (pendN === 1 ? ' cosa pendiente' : ' cosas pendientes')} · ${fmt(pendT)} €${boughtN2 ? ' · ' + boughtN2 + (boughtN2 === 1 ? ' comprada' : ' compradas') : ''}. Sale en el mismo orden que en la pantalla${pdfOpt.when || pdfOpt.imp ? ' y en horizontal para que quepan las columnas' : ''}. Los enlaces se pueden tocar dentro del PDF.</p>
+        <button className="btn-acc" style=${{ justifyContent: 'center', width: '100%', minHeight: '50px' }} onClick=${exportPDF}><${Icon} size="18"><path d="M12 4v11M7 10l5 5 5-5"></path><path d="M5 20h14"></path><//>Crear PDF</button>
+        <span className="note" style=${{ textAlign: 'center', marginTop: '-6px' }}>Después podrás guardarlo en Archivos, mandarlo o imprimirlo.</span>
+      <//>`;
     }
     const canDelete = !!((edit && edit.id) || (dEdit && dEdit.id) || (cEdit && cEdit.id));
 
@@ -1651,7 +1960,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         <button className="backdrop" aria-label="Cerrar" onClick=${closeAll}></button>
         <div className="sheet" role="dialog" aria-label=${sheetTitle}>
           <div className="grab"></div>
-          <header className="sheethead"><button className="link" onClick=${closeAll}>Cancelar</button><h2>${sheetTitle}</h2><button className="link b" onClick=${saveSheet}>Guardar</button></header>
+          <header className="sheethead"><button className="link" onClick=${closeAll}>Cancelar</button><h2>${sheetTitle}</h2><button className="link b" onClick=${saveSheet}>${pdfOpt ? 'Crear' : 'Guardar'}</button></header>
           ${sheetBody}
           ${canDelete ? html`<button className="del" onClick=${deleteSheet}>${edit && edit.kind === 'fijo' ? 'Eliminar de todos los meses' : 'Eliminar'}</button>` : null}
         </div>
