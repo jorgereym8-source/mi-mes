@@ -1321,7 +1321,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       months: obj && obj.end != null ? obj.end - obj.start + 1 : 1,
       group: obj ? (obj.group || (kind === 'fijo' ? 'fijos' : 'puntuales')) : 'puntuales', groupTouched: !!obj,
       altOn: !!(obj && obj.alt), altWhen: obj && obj.alt ? obj.alt.whenId : '', altAmount: obj && obj.alt ? rs(obj.alt.amount) : '' });
-    const openDeuda = (d) => setDEdit(d ? { id: d.id, name: d.name, cuota: rs(d.cuota), n: String(Math.max(1, nAt(d, REFMI))), total: String(d.total) } : { id: null, name: '', cuota: '', n: '1', total: '12' });
+    // Mes de referencia de la ficha: por defecto el que estás viendo en «Mi mes» (si está cerca del actual).
+    const debtMis = [REFMI - 1, REFMI, REFMI + 1];
+    const openDeuda = (d) => {
+      const mi = Math.max(REFMI - 1, Math.min(REFMI + 1, p.mi));
+      setDEdit(d ? { id: d.id, name: d.name, cuota: rs(d.cuota), mi, n: String(Math.max(1, nAt(d, mi))), total: String(d.total) } : { id: null, name: '', cuota: '', mi, n: '1', total: '12' });
+    };
     const openCap = (x) => setCEdit(x
       ? { id: x.id, name: x.name, amount: rs(x.amount), where: x.where || '', link: x.link || '', imp: x.imp, mi: x.mi, date: x.date || '', cat: x.cat || 'capricho', foto: x.foto || null, fotoUrl: (x.foto && fotos[x.foto]) || '', fotoNew: false }
       : { id: null, name: '', amount: '', where: '', link: '', imp: 2, mi: null, date: '', cat: compCat, foto: null, fotoUrl: '', fotoNew: false });
@@ -1424,7 +1429,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       const e = dEdit;
       const total = Math.max(1, parseInt(e.total, 10) || 1);
       const n = Math.max(1, Math.min(total, parseInt(e.n, 10) || 1));
-      const vals = { name: (e.name || '').trim() || 'Deuda', cuota: num(e.cuota), total, n0: n, mi0: REFMI };
+      const vals = { name: (e.name || '').trim() || 'Deuda', cuota: num(e.cuota), total, n0: n, mi0: e.mi != null ? e.mi : REFMI };
       change((d) => Object.assign({}, d, { deudas: e.id ? d.deudas.map((x) => (x.id === e.id ? Object.assign({}, x, vals) : x)) : d.deudas.concat([Object.assign({ id: uid() }, vals)]) }));
       setDEdit(null);
     };
@@ -2015,11 +2020,15 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       sheetBody = html`<${React.Fragment}>
         <div className="fld"><label htmlFor="d-name">Nombre</label><input id="d-name" className="inp" placeholder="Móvil, préstamo…" value=${dEdit.name} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { name: e.target.value }))} /></div>
         <div className="fld"><label htmlFor="d-cuota">Cuota al mes (€)</label><input id="d-cuota" className="inp big" inputMode="decimal" placeholder="0" value=${dEdit.cuota} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { cuota: e.target.value }))} /></div>
+        <div className="fld" role="group" aria-label="Mes de la cuota"><span className="lbl">${dEdit.id ? '¿En qué mes miras la cuota?' : '¿En qué mes pagas la primera cuota?'}</span>
+          <div className="segctl" style=${{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+            ${debtMis.map((mi) => html`<button key=${mi} aria-pressed=${dEdit.mi === mi ? 'true' : 'false'} onClick=${() => setDEdit(Object.assign({}, dEdit, { mi }, dEdit.id ? { n: String(Math.max(1, nAt(data.deudas.find((x) => x.id === dEdit.id) || { n0: 1, mi0: mi }, mi))) } : {}))} style=${{ fontSize: '14px' }}>${cap(miName(mi, CURY))}</button>`)}
+          </div></div>
         <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}>
-          <div className="fld"><label htmlFor="d-n">Cuota de ${MONTHS[REFMI % 12]}</label><input id="d-n" className="inp" inputMode="numeric" value=${dEdit.n} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { n: e.target.value }))} /></div>
+          <div className="fld"><label htmlFor="d-n">Nº de cuota en ${MONTHS[dEdit.mi % 12]}</label><input id="d-n" className="inp" inputMode="numeric" value=${dEdit.n} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { n: e.target.value }))} /></div>
           <div className="fld"><label htmlFor="d-total">Nº de cuotas</label><input id="d-total" className="inp" inputMode="numeric" value=${dEdit.total} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { total: e.target.value }))} /></div>
         </div>
-        <span className="note">Te quedan ${tot - n + 1} cuotas contando la de ${MONTHS[REFMI % 12]}: ${F((tot - n + 1) * num(dEdit.cuota))} €. Cada cuota aparecerá sola en los pendientes de su mes.</span>
+        <span className="note">Te quedan ${tot - n + 1} cuotas contando la de ${MONTHS[dEdit.mi % 12]}: ${F((tot - n + 1) * num(dEdit.cuota))} €. Cada cuota aparecerá sola en los pendientes de su mes.</span>
       <//>`;
     } else if (cEdit) {
       const casa = cEdit.cat === 'casa';
