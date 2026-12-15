@@ -213,6 +213,18 @@ body { background: var(--page); font-family: var(--font-body); -webkit-tap-highl
 .cap .l1 b { font-size: 16px; }
 .cap .l1 .p { font-family: var(--font-display); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fotothumb { flex-shrink: 0; width: 58px; height: 58px; margin: 12px 0 0 12px; padding: 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--card2); }
+.fotothumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fotothumb.sm { width: 36px; height: 36px; margin: 0 10px 0 0; border-radius: 10px; align-self: center; }
+.fotothumb.big { width: 96px; height: 96px; margin: 0; border-radius: 16px; }
+.fotoedit { display: flex; align-items: center; gap: 14px; }
+.fotobtns { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.filebtn { position: relative; overflow: hidden; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.filebtn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.fotoadd { min-height: 56px; border-radius: 16px; border: 1.5px dashed var(--border); color: var(--muted2); font-size: 15px; font-weight: 600; }
+.fotoview { position: fixed; inset: 0; z-index: 70; background: rgba(8,9,12,0.92); display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.fotoview img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+.fotoclose { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; width: 40px; height: 40px; border-radius: 20px; border: 0; background: rgba(255,255,255,0.16); color: #FFFFFF; font-size: 26px; line-height: 1; }
 .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; min-height: 26px; padding: 0 9px; box-sizing: border-box; border-radius: 999px; background: var(--card2); color: var(--muted2); max-width: 100%; min-width: 0; text-decoration: none; }
 .pill svg { flex-shrink: 0; }
 .pill.place .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -276,7 +288,7 @@ a.pill.place { color: var(--infoFg); }
 .nodate[aria-pressed="true"] { border: 0; background: var(--solid); color: var(--onSolid); }
 .del { min-height: 44px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: var(--danger); }
 .backup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 0 12px; }
-.filebtn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.filebtn { position: relative; overflow: hidden; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .filebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 100px; }
 .filebtn:focus-within { outline: 2px solid var(--accText); outline-offset: 2px; }
 .start { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
@@ -738,7 +750,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const t = today();
     const cob = new Date(t.getFullYear(), t.getMonth() + (t.getDate() >= 28 ? 1 : 0), 28);
     return {
-      v: 1, mig: 2, savedAt: 0, fijos: [], deudas: [], caprichos: [],
+      v: 1, mig: 3, savedAt: 0, fijos: [], deudas: [], caprichos: [],
       periods: [{ mi: miOf(t), saldo: '', cobro: iso(cob), done: {}, items: [] }],
       prefs: { mode: 'system', bgId: 'neutro', hero: 'negro', accent: '#2F4BFF', hide: false, showFormula: true, diaCobro: '28' }
     };
@@ -766,9 +778,51 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       });
       out.mig = 2;
     }
+    // Antes una deuda nueva empezaba en el mes del calendario, que no siempre es el mes que la app tiene abierto:
+    // las que se apuntaron este mes y aún no salen en ningún mes pasan a empezar en el mes actual de la app.
+    if (out.mig < 3) {
+      const tp = out.periods[todayIndex(out.periods)].mi, cm = miOf(today());
+      if (tp !== cm) out.deudas = out.deudas.map((x) => (x.mi0 === cm && !out.periods.some((q) => q.done && q.done[x.id]) ? Object.assign({}, x, { mi0: tp }) : x));
+      out.mig = 3;
+    }
     return out;
   }
   function loadLocal() { try { const s = localStorage.getItem(LS_KEY); return s ? normalize(JSON.parse(s)) : null; } catch (e) { return null; } }
+  // ---------- Fotos de Compras ----------
+  // Van aparte, en IndexedDB del propio iPhone, porque ocupan mucho más que el resto de datos.
+  let fotoDbP = null;
+  const fotoDb = () => fotoDbP || (fotoDbP = new Promise((res, rej) => {
+    const rq = indexedDB.open('mi-mes-fotos', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('fotos');
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => { fotoDbP = null; rej(rq.error); };
+  }));
+  const fotoRun = (mode, fn) => fotoDb().then((db) => new Promise((res, rej) => {
+    const tx = db.transaction('fotos', mode);
+    const out = fn(tx.objectStore('fotos'));
+    tx.oncomplete = () => res(out);
+    tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+  }));
+  const fotoAll = () => fotoRun('readonly', (st) => { const out = {}; const rq = st.openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { out[c.key] = c.value; c.continue(); } }; return out; });
+  const fotoPut = (k, v) => fotoRun('readwrite', (st) => { st.put(v, k); });
+  const fotoDel = (keys) => fotoRun('readwrite', (st) => { keys.forEach((k) => st.delete(k)); });
+  // Reduce la foto (lado largo máx.) y la pasa a JPEG. src: archivo o data URL.
+  const fotoReduce = (src, max, q) => new Promise((res, rej) => {
+    const url = typeof src === 'string' ? src : URL.createObjectURL(src);
+    const done = () => { if (url !== src) URL.revokeObjectURL(url); };
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+        done(); res({ url: cv.toDataURL('image/jpeg', q), w, h });
+      } catch (e) { done(); rej(e); }
+    };
+    img.onerror = () => { done(); rej(new Error('foto')); };
+    img.src = url;
+  });
   function saveLocal(d) { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch (e) {} }
   function todayIndex(periods) {
     const t = today();
@@ -873,7 +927,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const ACC = (o.accent || [47, 75, 255]).map((v) => (v / 255).toFixed(3)).join(' ');
     const pages = []; let cur = null; let y = 0;
     const op = (s) => cur.ops.push(s);
-    const newPage = () => { cur = { ops: [], links: [] }; pages.push(cur); y = M; };
+    const newPage = () => { cur = { ops: [], links: [], imgs: new Set() }; pages.push(cur); y = M; };
+    const images = [];
     // y se mide desde arriba de la hoja; el PDF lo mide desde abajo.
     const text = (codes, x, base, size, bold, color) => { if (codes.length) op('BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf ' + color + ' rg ' + pdfN(x) + ' ' + pdfN(PH - base) + ' Td ' + pdfStr(codes) + ' Tj ET'); };
     const rect = (x, top, w, h, color) => op(color + ' rg ' + pdfN(x) + ' ' + pdfN(PH - top - h) + ' ' + pdfN(w) + ' ' + pdfN(h) + ' re f');
@@ -886,15 +941,25 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const layoutRow = (r) => {
       const cells = cols.map((c) => {
         const cell = r.cells[c.key] || {};
+        if (c.img) return { c, cell, lines: cell.img ? [] : [pdfText('—')], empty: !cell.img, bold: false, img: cell.img };
         const empty = cell.t == null || String(cell.t).trim() === '';
         const bold = !!c.bold && !empty;
         const lines = pdfWrap(pdfText(empty ? '—' : cell.t), bold, FS, c.w - 2 * PX, c.maxLines || 8, !!c.anywhere && !empty);
         return { c, cell, lines, empty, bold };
       });
-      return { cells, h: Math.max(1, ...cells.map((q) => q.lines.length)) * LH + 2 * PY + 1 };
+      const imgH = cells.some((q) => q.img) ? Math.max(...cells.filter((q) => q.img).map((q) => q.c.w - 2 * PX)) + 2 * PY + 1 : 0;
+      return { cells, h: Math.max(Math.max(1, ...cells.map((q) => q.lines.length)) * LH + 2 * PY + 1, imgH) };
     };
     const drawRow = (r, L) => {
-      L.cells.forEach(({ c, cell, lines, empty, bold }) => {
+      L.cells.forEach(({ c, cell, lines, empty, bold, img }) => {
+        if (img) {
+          let idx = images.indexOf(img); if (idx < 0) { images.push(img); idx = images.length - 1; }
+          cur.imgs.add(idx);
+          const box = c.w - 2 * PX, sc = Math.min(box / img.w, box / img.h), dw = img.w * sc, dh = img.h * sc;
+          const ix = c.x + PX + (box - dw) / 2, top = y + PY + (box - dh) / 2;
+          op('q ' + pdfN(dw) + ' 0 0 ' + pdfN(dh) + ' ' + pdfN(ix) + ' ' + pdfN(PH - top - dh) + ' cm /Im' + idx + ' Do Q');
+          return;
+        }
         const url = !empty && cell.url;
         const color = empty || r.gray || cell.muted ? MUT : url ? ACC : INK;
         let maxw = 0;
@@ -960,6 +1025,10 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const u16 = (s) => { let h = '<FEFF'; const t = String(s || ''); for (let i = 0; i < t.length; i++) h += t.charCodeAt(i).toString(16).padStart(4, '0').toUpperCase(); return h + '>'; };
     const now = new Date(); const p2 = (n) => String(n).padStart(2, '0');
     objs.push('<< /Title ' + u16(o.title) + ' /Creator (Mi mes) /Producer (Mi mes) /CreationDate (D:' + now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate()) + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds()) + ') >>');
+    const imgIds = images.map((im) => {
+      objs.push('<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.data.length + ' >>\nstream\n' + im.data + '\nendstream');
+      return objs.length;
+    });
     const kids = [];
     pages.forEach((pg) => {
       const content = pg.ops.join('\n');
@@ -969,7 +1038,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         objs.push('<< /Type /Annot /Subtype /Link /Rect [' + [l[0], PH - l[3], l[2], PH - l[1]].map(pdfN).join(' ') + '] /Border [0 0 0] /A << /Type /Action /S /URI /URI ' + pdfStr(Array.from(l[4], (ch) => ch.charCodeAt(0))) + ' >> >>');
         return objs.length + ' 0 R';
       });
-      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfN(PW) + ' ' + pdfN(PH) + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + cId + ' 0 R' + (annots.length ? ' /Annots [' + annots.join(' ') + ']' : '') + ' >>');
+      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfN(PW) + ' ' + pdfN(PH) + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>' + (pg.imgs.size ? ' /XObject << ' + Array.from(pg.imgs).map((i) => '/Im' + i + ' ' + imgIds[i] + ' 0 R').join(' ') + ' >>' : '') + ' >> /Contents ' + cId + ' 0 R' + (annots.length ? ' /Annots [' + annots.join(' ') + ']' : '') + ' >>');
       kids.push(objs.length + ' 0 R');
     });
     objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
@@ -1084,6 +1153,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const [dEdit, setDEdit] = useState(null);
     const [cEdit, setCEdit] = useState(null);
     const [pdfOpt, setPdfOpt] = useState(null);
+    const [fotos, setFotos] = useState({});
+    const [fotoView, setFotoView] = useState(null);
+    const firstData = useRef(data);
     const [drafts, setDrafts] = useState({});
     const [sysDark, setSysDark] = useState(() => { try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } });
     const fileRef = useRef(null);
@@ -1106,6 +1178,17 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     useEffect(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} }, []);
     useEffect(() => { saveLocal(data); }, [data]);
     useEffect(() => {
+      // Carga las fotos y borra las que ya no usa ninguna compra (solo si los datos se cargaron bien).
+      fotoAll().then((all) => {
+        setFotos((f) => Object.assign({}, all, f));
+        const d0 = firstData.current;
+        if (!d0.savedAt) return;
+        const used = new Set(d0.caprichos.map((x) => x.foto).filter(Boolean));
+        const old = Object.keys(all).filter((k) => !used.has(k));
+        if (old.length) fotoDel(old).catch(() => {});
+      }).catch(() => {});
+    }, []);
+    useEffect(() => {
       const extra = { redonda: 'Nunito:wght@400;600;700;800', clasica: 'Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800' }[data.prefs.font];
       if (!extra || document.getElementById('font-' + data.prefs.font)) return;
       const l = document.createElement('link'); l.id = 'font-' + data.prefs.font; l.rel = 'stylesheet';
@@ -1122,7 +1205,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const exportBackup = async () => {
       const t = today();
       const name = 'mi-mes-copia-' + iso(t) + '.json';
-      const text = JSON.stringify(data, null, 2);
+      const usadas = {};
+      data.caprichos.forEach((x) => { if (x.foto && fotos[x.foto]) usadas[x.foto] = fotos[x.foto]; });
+      const text = JSON.stringify(Object.keys(usadas).length ? Object.assign({}, data, { fotos: usadas }) : data, null, 2);
       try {
         const file = new File([text], name, { type: 'application/json' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1148,6 +1233,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         try {
           const parsed = JSON.parse(String(rd.result));
           if (!parsed || !Array.isArray(parsed.periods)) throw new Error('formato');
+          const fs = parsed.fotos && typeof parsed.fotos === 'object' ? parsed.fotos : null;
+          if (fs) {
+            const ok = {};
+            Object.keys(fs).forEach((k) => { if (typeof fs[k] === 'string' && fs[k].indexOf('data:image/') === 0) ok[k] = fs[k]; });
+            Object.keys(ok).forEach((k) => fotoPut(k, ok[k]).catch(() => {}));
+            setFotos((f) => Object.assign({}, f, ok));
+          }
           setData(Object.assign(normalize(parsed), { savedAt: Date.now() }));
           setPiSel(null); setDrafts({});
           setBackupMsg('Datos cargados desde la copia.');
@@ -1166,6 +1258,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const S = (n) => (hide ? '•••' : rs(n));
     const t0 = today();
     const CURMI = miOf(t0);
+    // Mes que la app tiene como actual (va por días de cobro, no por el calendario): las deudas cuentan desde aquí.
+    const REFMI = data.periods[todayIndex(data.periods)].mi;
     const CURY = t0.getFullYear();
 
     const change = (fn) => setData((d) => Object.assign(fn(d), { savedAt: Date.now() }));
@@ -1227,10 +1321,19 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       months: obj && obj.end != null ? obj.end - obj.start + 1 : 1,
       group: obj ? (obj.group || (kind === 'fijo' ? 'fijos' : 'puntuales')) : 'puntuales', groupTouched: !!obj,
       altOn: !!(obj && obj.alt), altWhen: obj && obj.alt ? obj.alt.whenId : '', altAmount: obj && obj.alt ? rs(obj.alt.amount) : '' });
-    const openDeuda = (d) => setDEdit(d ? { id: d.id, name: d.name, cuota: rs(d.cuota), n: String(nAt(d, CURMI)), total: String(d.total) } : { id: null, name: '', cuota: '', n: '1', total: '12' });
+    const openDeuda = (d) => setDEdit(d ? { id: d.id, name: d.name, cuota: rs(d.cuota), n: String(Math.max(1, nAt(d, REFMI))), total: String(d.total) } : { id: null, name: '', cuota: '', n: '1', total: '12' });
     const openCap = (x) => setCEdit(x
-      ? { id: x.id, name: x.name, amount: rs(x.amount), where: x.where || '', link: x.link || '', imp: x.imp, mi: x.mi, date: x.date || '', cat: x.cat || 'capricho' }
-      : { id: null, name: '', amount: '', where: '', link: '', imp: 2, mi: null, date: '', cat: compCat });
+      ? { id: x.id, name: x.name, amount: rs(x.amount), where: x.where || '', link: x.link || '', imp: x.imp, mi: x.mi, date: x.date || '', cat: x.cat || 'capricho', foto: x.foto || null, fotoUrl: (x.foto && fotos[x.foto]) || '', fotoNew: false }
+      : { id: null, name: '', amount: '', where: '', link: '', imp: 2, mi: null, date: '', cat: compCat, foto: null, fotoUrl: '', fotoNew: false });
+    const pickFoto = (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      setCEdit((e) => (e ? Object.assign({}, e, { fotoBusy: true }) : e));
+      fotoReduce(f, 1200, 0.72)
+        .then((r) => setCEdit((e) => (e ? Object.assign({}, e, { fotoUrl: r.url, fotoNew: true, fotoBusy: false }) : e)))
+        .catch(() => { setCEdit((e) => (e ? Object.assign({}, e, { fotoBusy: false }) : e)); showToast('No se pudo abrir esa foto.'); });
+    };
     const closeAll = () => { setEdit(null); setDEdit(null); setCEdit(null); setPdfOpt(null); };
 
     const mkRow = (en) => {
@@ -1321,13 +1424,27 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       const e = dEdit;
       const total = Math.max(1, parseInt(e.total, 10) || 1);
       const n = Math.max(1, Math.min(total, parseInt(e.n, 10) || 1));
-      const vals = { name: (e.name || '').trim() || 'Deuda', cuota: num(e.cuota), total, n0: n, mi0: CURMI };
+      const vals = { name: (e.name || '').trim() || 'Deuda', cuota: num(e.cuota), total, n0: n, mi0: REFMI };
       change((d) => Object.assign({}, d, { deudas: e.id ? d.deudas.map((x) => (x.id === e.id ? Object.assign({}, x, vals) : x)) : d.deudas.concat([Object.assign({ id: uid() }, vals)]) }));
       setDEdit(null);
     };
     const saveCap = () => {
       const e = cEdit;
-      const vals = { name: (e.name || '').trim() || (e.cat === 'casa' ? 'Cosa para casa' : 'Capricho'), amount: num(e.amount), where: (e.where || '').trim(), link: (e.link || '').trim(), imp: e.imp, mi: e.mi, date: e.date, cat: e.cat || 'capricho' };
+      let foto = e.foto || null;
+      if (e.fotoNew) {
+        foto = null;
+        if (e.fotoUrl) {
+          const key = 'f' + uid();
+          foto = key;
+          setFotos((f) => Object.assign({}, f, { [key]: e.fotoUrl }));
+          fotoPut(key, e.fotoUrl).catch(() => {
+            showToast('No se pudo guardar la foto: el iPhone no tiene sitio.');
+            change((d) => Object.assign({}, d, { caprichos: d.caprichos.map((x) => (x.foto === key ? Object.assign({}, x, { foto: null }) : x)) }));
+          });
+        }
+        if (e.foto) fotoDel([e.foto]).catch(() => {});
+      }
+      const vals = { name: (e.name || '').trim() || (e.cat === 'casa' ? 'Cosa para casa' : 'Capricho'), amount: num(e.amount), where: (e.where || '').trim(), link: (e.link || '').trim(), imp: e.imp, mi: e.mi, date: e.date, cat: e.cat || 'capricho', foto };
       change((d) => Object.assign({}, d, { caprichos: e.id ? d.caprichos.map((x) => (x.id === e.id ? Object.assign({}, x, vals) : x)) : d.caprichos.concat([Object.assign({ id: uid(), bought: false }, vals)]) }));
       setCEdit(null);
     };
@@ -1477,16 +1594,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     </div>`;
 
     // Deudas
-    const curPi = data.periods.findIndex((q) => q.mi === CURMI);
+    const curPi = data.periods.findIndex((q) => q.mi === REFMI);
     const curDone = curPi >= 0 ? data.periods[curPi].done : {};
     let deudaPend = 0;
     const deudaCards = data.deudas.map((d) => {
-      const n = nAt(d, CURMI);
+      const n = nAt(d, REFMI);
       const paidThis = !!curDone[d.id] && n >= 1 && n <= d.total;
       const paid = Math.max(0, Math.min(d.total, n - 1 + (paidThis ? 1 : 0)));
       const rest = d.total - paid;
       deudaPend += rest * d.cuota;
-      const endMi = CURMI + (d.total - n);
+      const endMi = REFMI + (d.total - n);
       return html`<article className="card debt" key=${d.id}>
         <div className="top">
           <div className="tx"><b>${d.name}</b><span className="muted" style=${{ fontSize: '13px' }}>${rest === 0 ? 'Terminada' : 'Cuota ' + Math.max(1, n) + ' de ' + d.total + (paidThis ? ' · pagada este mes' : '')}</span></div>
@@ -1584,7 +1701,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const capBoughtOf = (cat) => data.caprichos.filter((x) => x.bought && (x.cat || 'capricho') === cat);
     const openPdf = () => {
       const last = prefs.pdf || {};
-      setPdfOpt({ list: last.list === 'ambas' ? 'ambas' : compCat, bought: !!last.bought, when: !!last.when, imp: !!last.imp });
+      setPdfOpt({ list: last.list === 'ambas' ? 'ambas' : compCat, bought: !!last.bought, when: !!last.when, imp: !!last.imp, fotos: !!last.fotos });
     };
     const pdfCats = (o) => (o.list === 'ambas' ? ['capricho', 'casa'] : [o.list]);
     const exportPDF = async () => {
@@ -1595,15 +1712,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       const isURL = (u) => /^https?:\/\//i.test(u) || linkRe.test(u);
       const short = (u) => u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
       const whenTxt = (x) => { if (x.date) { const d = pd(x.date); return d.getDate() + ' ' + miShort(miOf(d), CURY); } return x.mi != null ? cap(miName(x.mi, CURY)) : ''; };
-      const cols = [{ key: 'n', label: '#', w: 28, align: 'r' }, { key: 'name', label: 'Nombre' }, { key: 'price', label: 'Precio', w: 68, align: 'r', bold: true }, { key: 'where', label: 'Dónde comprarlo', w: land ? 150 : 116 }]
+      const tight = o.fotos && !land;
+      const cols = [{ key: 'n', label: '#', w: 28, align: 'r' }].concat(o.fotos ? [{ key: 'foto', label: 'Foto', w: 64, img: true }] : [])
+        .concat([{ key: 'name', label: 'Nombre' }, { key: 'price', label: 'Precio', w: 68, align: 'r', bold: true }, { key: 'where', label: 'Dónde comprarlo', w: land ? 150 : tight ? 100 : 116 }])
         .concat(o.when ? [{ key: 'when', label: 'Cuándo', w: 72 }] : [])
         .concat(o.imp ? [{ key: 'imp', label: 'Importancia', w: 78 }] : [])
-        .concat([{ key: 'link', label: 'Enlace', w: land ? 200 : 148, anywhere: true, maxLines: 3 }]);
+        .concat([{ key: 'link', label: 'Enlace', w: land ? 200 : tight ? 124 : 148, anywhere: true, maxLines: 3 }]);
+      // Miniaturas para el PDF (JPEG pequeño, se mete tal cual en el archivo)
+      const mini = {};
+      if (o.fotos) {
+        const keys = Array.from(new Set(cats.reduce((a, k) => a.concat(capSorted(k), o.bought ? capBoughtOf(k) : []), []).map((x) => x.foto).filter((k) => k && fotos[k])));
+        for (const k of keys) {
+          try { const r = await fotoReduce(fotos[k], 260, 0.8); mini[k] = { data: atob(r.url.split(',')[1]), w: r.w, h: r.h }; } catch (e) {}
+        }
+      }
       const rowOf = (x, i) => {
         const w = (x.where || '').trim(); const l = (x.link || '').trim();
         const wl = w && !/\s/.test(w) && isURL(w); const ll = l && !/\s/.test(l) && isURL(l);
         return { gray: !!x.bought, cells: {
           n: { t: String(i + 1), muted: true },
+          foto: { img: (x.foto && mini[x.foto]) || null },
           name: { t: (x.name || 'Sin nombre') + (x.bought ? ' (comprado)' : '') },
           price: { t: fmt(x.amount) + ' €' },
           where: wl ? { t: short(w).split('/')[0], url: w } : { t: w },
@@ -1629,7 +1757,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           footer: 'Mi mes · Lista de compras', accent: hexRGB(acc[0]), landscape: land, sumCol: 'price', cols, sections, grand: cats.length > 1 ? ['Total de las dos listas', fmt(grand) + ' €'] : null });
       } catch (e) { showToast('No se pudo crear el PDF.'); return; }
       const name = 'compras-' + (cats.length > 1 ? '' : cats[0] === 'casa' ? 'casa-' : 'caprichos-') + iso(t) + '.pdf';
-      setPrefs({ pdf: { list: o.list === 'ambas' ? 'ambas' : 'una', bought: o.bought, when: o.when, imp: o.imp } });
+      setPrefs({ pdf: { list: o.list === 'ambas' ? 'ambas' : 'una', bought: o.bought, when: o.when, imp: o.imp, fotos: o.fotos } });
       setPdfOpt(null);
       try {
         const file = new File([bytes], name, { type: 'application/pdf' });
@@ -1692,6 +1820,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   : html`<span className="pill place"><${Icon} size="13"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle><//><span className="t">${x.where}</span></span>`) : null}
               </div>
             </div>
+            ${x.foto && fotos[x.foto] ? html`<button className="fotothumb" onClick=${guard(() => setFotoView(fotos[x.foto]))} aria-label=${'Ver foto de ' + x.name}><img src=${fotos[x.foto]} alt="" /></button>` : null}
           </div>
         </article>`;
       }) : html`<p className="card" style=${{ margin: 0, padding: '18px', color: 'var(--muted)' }}>${isCasa ? 'Nada pendiente para casa. Apunta aquí lo que haga falta comprar.' : 'Nada pendiente. Apunta aquí lo próximo que te apetezca comprar.'}</p>`}
@@ -1703,6 +1832,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         ${openComp ? (capBought.length ? capBought.map((x) => html`<div className="row" key=${x.id}>
             <button className="chk on" role="checkbox" aria-checked="true" aria-label=${'Desmarcar ' + x.name} onClick=${() => toggleBought(x)}><span className="box"><${Check} /></span></button>
             <button className="rowmain" onClick=${() => openCap(x)} aria-label=${'Editar ' + x.name}><span className="nm done">${x.name}</span><span className="sb ok">${x.paid ? 'Comprado · restado de lo libre de ' + MONTHS[x.paid.mi % 12] : 'Comprado'}</span></button>
+            ${x.foto && fotos[x.foto] ? html`<button className="fotothumb sm" onClick=${() => setFotoView(fotos[x.foto])} aria-label=${'Ver foto de ' + x.name}><img src=${fotos[x.foto]} alt="" /></button>` : null}
             <span className="amtt done">${F(x.amount)} €</span>
           </div>`) : html`<p className="empty">Todavía nada.</p>`) : null}
       </section>
@@ -1713,7 +1843,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       <span className="tx"><b>${title}</b><span>${sub}</span></span><span className=${'track' + (on ? ' on' : '')}><i></i></span></button>`;
     const pastN = todayIndex(data.periods);
     const boughtN = data.caprichos.filter((x) => x.bought).length;
-    const debtDoneN = data.deudas.filter((d) => nAt(d, CURMI) > d.total).length;
+    const debtDoneN = data.deudas.filter((d) => nAt(d, REFMI) > d.total).length;
     const puntDoneN = data.fijos.filter((f) => f.end != null && f.end < CURMI).length;
     const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
     const cleanRows = [
@@ -1722,7 +1852,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { key: 'comprados', title: 'Compras ya hechas', sub: boughtN ? plural(boughtN, 'elemento comprado', 'elementos comprados') : 'No hay nada comprado', count: boughtN,
         run: () => change((d) => Object.assign({}, d, { caprichos: d.caprichos.filter((x) => !x.bought) })), done: 'Compras hechas borradas.' },
       { key: 'deudas', title: 'Deudas terminadas', sub: debtDoneN ? plural(debtDoneN, 'deuda pagada', 'deudas pagadas') : 'Ninguna terminada', count: debtDoneN,
-        run: () => change((d) => Object.assign({}, d, { deudas: d.deudas.filter((x) => nAt(x, CURMI) <= x.total) })), done: 'Deudas terminadas borradas.' },
+        run: () => change((d) => Object.assign({}, d, { deudas: d.deudas.filter((x) => nAt(x, REFMI) <= x.total) })), done: 'Deudas terminadas borradas.' },
       { key: 'puntuales', title: 'Puntuales ya terminados', sub: puntDoneN ? plural(puntDoneN, 'gasto de varios meses acabado', 'gastos de varios meses acabados') : 'Ninguno terminado', count: puntDoneN,
         run: () => change((d) => Object.assign({}, d, { fijos: d.fijos.filter((f) => !(f.end != null && f.end < CURMI)) })), done: 'Puntuales terminados borrados.' }
     ];
@@ -1886,10 +2016,10 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         <div className="fld"><label htmlFor="d-name">Nombre</label><input id="d-name" className="inp" placeholder="Móvil, préstamo…" value=${dEdit.name} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { name: e.target.value }))} /></div>
         <div className="fld"><label htmlFor="d-cuota">Cuota al mes (€)</label><input id="d-cuota" className="inp big" inputMode="decimal" placeholder="0" value=${dEdit.cuota} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { cuota: e.target.value }))} /></div>
         <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}>
-          <div className="fld"><label htmlFor="d-n">Cuota de ${MONTHS[CURMI % 12]}</label><input id="d-n" className="inp" inputMode="numeric" value=${dEdit.n} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { n: e.target.value }))} /></div>
+          <div className="fld"><label htmlFor="d-n">Cuota de ${MONTHS[REFMI % 12]}</label><input id="d-n" className="inp" inputMode="numeric" value=${dEdit.n} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { n: e.target.value }))} /></div>
           <div className="fld"><label htmlFor="d-total">Nº de cuotas</label><input id="d-total" className="inp" inputMode="numeric" value=${dEdit.total} onChange=${(e) => setDEdit(Object.assign({}, dEdit, { total: e.target.value }))} /></div>
         </div>
-        <span className="note">Te quedan ${tot - n + 1} cuotas contando la de ${MONTHS[CURMI % 12]}: ${F((tot - n + 1) * num(dEdit.cuota))} €. Cada cuota aparecerá sola en los pendientes de su mes.</span>
+        <span className="note">Te quedan ${tot - n + 1} cuotas contando la de ${MONTHS[REFMI % 12]}: ${F((tot - n + 1) * num(dEdit.cuota))} €. Cada cuota aparecerá sola en los pendientes de su mes.</span>
       <//>`;
     } else if (cEdit) {
       const casa = cEdit.cat === 'casa';
@@ -1904,6 +2034,15 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         <div className="fld"><label htmlFor="c-amount">Cantidad (€)</label><input id="c-amount" className="inp big" inputMode="decimal" placeholder="0" value=${cEdit.amount} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { amount: e.target.value }))} /></div>
         <div className="fld"><label htmlFor="c-where">Lugar o web</label><input id="c-where" className="inp" placeholder="Tienda o web" value=${cEdit.where} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { where: e.target.value }))} style=${{ fontWeight: 500 }} /></div>
         <div className="fld"><label htmlFor="c-link">Enlace del producto <span style=${{ fontWeight: 500 }}>(opcional)</span></label><input id="c-link" className="inp" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="Pega aquí el enlace" value=${cEdit.link} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { link: e.target.value }))} style=${{ fontWeight: 500 }} /></div>
+        <div className="fld"><span className="lbl">Foto del producto <span style=${{ fontWeight: 500 }}>(opcional)</span></span>
+          ${cEdit.fotoUrl ? html`<div className="fotoedit">
+              <button className="fotothumb big" onClick=${() => setFotoView(cEdit.fotoUrl)} aria-label="Ver la foto en grande"><img src=${cEdit.fotoUrl} alt="" /></button>
+              <div className="fotobtns">
+                <label className="chip filebtn">Cambiar foto<input type="file" accept="image/*" onChange=${pickFoto} /></label>
+                <button className="chip" onClick=${() => setCEdit(Object.assign({}, cEdit, { fotoUrl: '', fotoNew: true }))}>Quitar foto</button>
+              </div></div>`
+            : html`<label className="fotoadd filebtn"><${Icon} size="20"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle><//>${cEdit.fotoBusy ? 'Preparando foto…' : 'Hacer o elegir una foto'}<input type="file" accept="image/*" onChange=${pickFoto} /></label>`}
+        </div>
         <div className="fld" role="group" aria-label="Importancia"><span className="lbl">Importancia</span>
           <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px' }}>${[[3, 'Importante'], [2, 'Me apetece'], [1, 'Sin prisa']].map((q) => html`<button key=${q[0]} className="chip" aria-pressed=${cEdit.imp === q[0] ? 'true' : 'false'} onClick=${() => setCEdit(Object.assign({}, cEdit, { imp: q[0] }))}>${q[1]}</button>`)}</div></div>
         <div className="fld" role="group" aria-label="Cuándo"><span className="lbl">¿Cuándo lo comprarías?</span>
@@ -1931,6 +2070,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         <div>
           ${toggleRow(pdfOpt.when, () => setO({ when: !pdfOpt.when }), 'Añadir «Cuándo»', 'El mes o el día en que lo comprarías')}
           ${toggleRow(pdfOpt.imp, () => setO({ imp: !pdfOpt.imp }), 'Añadir «Importancia»', 'Importante, Me apetece o Sin prisa')}
+          ${toggleRow(pdfOpt.fotos, () => setO({ fotos: !pdfOpt.fotos }), 'Añadir las fotos', 'Una miniatura de cada cosa que tenga foto')}
           ${toggleRow(pdfOpt.bought, () => setO({ bought: !pdfOpt.bought }), 'Incluir lo ya comprado', 'Sale en gris al final de cada lista')}
         </div>
         <p className="note">${pendN + (pendN === 1 ? ' cosa pendiente' : ' cosas pendientes')} · ${fmt(pendT)} €${boughtN2 ? ' · ' + boughtN2 + (boughtN2 === 1 ? ' comprada' : ' compradas') : ''}. Sale en el mismo orden que en la pantalla${pdfOpt.when || pdfOpt.imp ? ' y en horizontal para que quepan las columnas' : ''}. Los enlaces se pueden tocar dentro del PDF.</p>
@@ -1952,6 +2092,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       '--bgC-l': bgC, '--bgC-d': mixHex(bgC, '#0E1014', 0.88), '--heroC': hexRGB(prefs.heroC) ? prefs.heroC : '#111318' };
     return html`<div className="app" data-mode=${prefs.mode} data-bg=${prefs.bgId} data-hero=${prefs.hero || 'negro'} data-font=${prefs.font || 'mimes'} data-size=${prefs.size || 'm'} data-corner=${prefs.corner || 'round'} data-colamt=${prefs.colAmt ? '1' : '0'} style=${rootStyle}>
       ${screen === 'main' ? mainScreen : screen === 'deudas' ? deudasScreen : screen === 'caprichos' ? caprichosScreen : ajustesScreen}
+      ${fotoView ? html`<div className="fotoview" role="dialog" aria-label="Foto" onClick=${() => setFotoView(null)}><img src=${fotoView} alt="Foto del producto" /><button className="fotoclose" aria-label="Cerrar">×</button></div>` : null}
       ${toast ? html`<div className="toast" role="status" onClick=${() => setToast(null)}>${toast}</div>` : null}
       <nav className="tabbar" aria-label="Secciones">
         ${tabs.map((tb) => html`<button key=${tb[0]} aria-current=${screen === tb[0] ? 'page' : 'false'} onClick=${() => go(tb[0])}><${Icon}>${tb[2]}<//>${tb[1]}</button>`)}
