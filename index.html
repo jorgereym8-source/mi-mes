@@ -39,7 +39,7 @@ body { background: var(--page); font-family: var(--font-body); -webkit-tap-highl
   --pos: #0F6B63; --posBox: #0F6B63; --danger: #B42318; --infoBg: #E6EAFF; --infoFg: #1E34B8; --hiBg: #FFEDE3; --hiFg: #9A3412;
   --glass: rgba(255,255,255,0.58); --glassBorder: rgba(255,255,255,0.75); --glassActive: rgba(255,255,255,0.92);
   --glassShadow: 0 12px 32px rgba(17,19,24,0.16), inset 0 1px 0 rgba(255,255,255,0.9);
-  --accText: var(--acc);
+  --accText: var(--acc); --star: #B45309;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -51,7 +51,7 @@ body { background: var(--page); font-family: var(--font-body); -webkit-tap-highl
     --pos: #4FD1C0; --posBox: #14917F; --danger: #FF8A80; --infoBg: #232B52; --infoFg: #B9C4FF; --hiBg: #3D2618; --hiFg: #FFC9A8;
     --glass: rgba(40,44,56,0.58); --glassBorder: rgba(255,255,255,0.14); --glassActive: rgba(255,255,255,0.14);
     --glassShadow: 0 12px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14);
-    --accText: var(--accSoft); color-scheme: dark;
+    --accText: var(--accSoft); --star: #FCD34D; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] .app[data-mode="system"], .app[data-mode="dark"], .app[data-mode="black"] {
@@ -62,7 +62,7 @@ body { background: var(--page); font-family: var(--font-body); -webkit-tap-highl
   --pos: #4FD1C0; --posBox: #14917F; --danger: #FF8A80; --infoBg: #232B52; --infoFg: #B9C4FF; --hiBg: #3D2618; --hiFg: #FFC9A8;
   --glass: rgba(40,44,56,0.58); --glassBorder: rgba(255,255,255,0.14); --glassActive: rgba(255,255,255,0.14);
   --glassShadow: 0 12px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14);
-  --accText: var(--accSoft); color-scheme: dark;
+  --accText: var(--accSoft); --star: #FCD34D; color-scheme: dark;
 }
 .app[data-mode="black"] { --bg: #000000; --card: #121317; --card2: #1D1F25; --line: #222429; --border: #2E3138; --glass: rgba(24,26,32,0.58); }
 .app[data-bg="arena"] { --bg-l: #F4EFE6; --bg-d: #1A1814; }
@@ -233,6 +233,23 @@ a.pill.place { color: var(--infoFg); }
 .placegrp .pill.place { flex: 0 1 auto; }
 .linkbtn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 26px; border-radius: 13px; background: var(--infoBg); color: var(--infoFg); flex-shrink: 0; }
 .linkbtn::after { content: ''; position: absolute; inset: -9px -6px; }
+.cats { display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0; margin: 0 -16px; padding: 2px 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cats::-webkit-scrollbar { display: none; }
+.cats .chip { flex-shrink: 0; white-space: nowrap; }
+.cats .chip small { font-size: 13px; opacity: .7; margin-left: 6px; }
+.stars { display: inline-flex; align-items: center; gap: 2px; color: var(--star); }
+.stars svg { display: block; }
+.stargroup { display: flex; align-items: center; justify-content: space-between; margin: 4px 4px -6px; font-size: 13px; font-weight: 600; color: var(--muted); min-height: 20px; }
+.starpick { display: flex; align-items: center; gap: 4px; color: var(--star); }
+.starpick button { width: 50px; height: 48px; border: 0; padding: 0; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center; }
+.starpick span { margin-left: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.selwrap { position: relative; display: flex; }
+.selwrap select { width: 100%; font-family: inherit; -webkit-appearance: none; appearance: none; color: var(--ink); padding-right: 42px; }
+.selwrap svg { position: absolute; right: 14px; top: 16px; transform: rotate(90deg); pointer-events: none; color: var(--muted); }
+.catrow { display: flex; align-items: center; gap: 8px; }
+.catrow .inp { flex: 1; }
+.catrow button { flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 14px; font-weight: 700; color: var(--danger); }
+.catrow button.sure { background: var(--danger); border-color: var(--danger); color: var(--onSolid); }
 .pill.hi { background: var(--hiBg); color: var(--hiFg); }
 .pill.md { background: var(--infoBg); color: var(--infoFg); }
 .where { padding-left: 48px; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted2); font-weight: 600; }
@@ -750,7 +767,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const t = today();
     const cob = new Date(t.getFullYear(), t.getMonth() + (t.getDate() >= 28 ? 1 : 0), 28);
     return {
-      v: 1, mig: 3, savedAt: 0, fijos: [], deudas: [], caprichos: [],
+      v: 1, mig: 4, savedAt: 0, fijos: [], deudas: [], caprichos: [], cats: [],
       periods: [{ mi: miOf(t), saldo: '', cobro: iso(cob), done: {}, items: [] }],
       prefs: { mode: 'system', bgId: 'neutro', hero: 'negro', accent: '#2F4BFF', hide: false, showFormula: true, diaCobro: '28' }
     };
@@ -763,6 +780,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       fijos: Array.isArray(d.fijos) ? d.fijos : [],
       deudas: Array.isArray(d.deudas) ? d.deudas : [],
       caprichos: Array.isArray(d.caprichos) ? d.caprichos : [],
+      cats: Array.isArray(d.cats) ? d.cats.filter((k) => k && k.id && k.name) : [],
       periods: Array.isArray(d.periods) && d.periods.length ? d.periods.map((p) => Object.assign({ done: {}, items: [], saldo: '' }, p)) : base.periods,
       order: d.order && typeof d.order === 'object' ? d.order : {},
       prefs: Object.assign({}, base.prefs, d.prefs || {})
@@ -785,9 +803,39 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       if (tp !== cm) out.deudas = out.deudas.map((x) => (x.mi0 === cm && !out.periods.some((q) => q.done && q.done[x.id]) ? Object.assign({}, x, { mi0: tp }) : x));
       out.mig = 3;
     }
+    // Las dos listas fijas de Compras (caprichos y casa) pasan a ser categorías normales, y las cuotas que ya
+    // venían pendientes de otro mes pasan de Puntuales a Deudas.
+    if (out.mig < 4) {
+      out.caprichos = out.caprichos.map((x) => Object.assign({}, x, { cat: x.cat || 'capricho' }));
+      [['capricho', 'Caprichos'], ['casa', 'Cosas casa']].forEach((k) => {
+        if (out.caprichos.some((x) => x.cat === k[0]) && !out.cats.some((y) => y.id === k[0])) out.cats = out.cats.concat([{ id: k[0], name: k[1] }]);
+      });
+      out.periods = out.periods.map((q) => Object.assign({}, q, { items: q.items.map((x) => (x.from != null && x.sign < 0 && x.group === 'puntuales' && / \(cuota \d+\)$/.test(x.name) ? Object.assign({}, x, { group: 'deudas' }) : x)) }));
+      out.mig = 4;
+    }
     return out;
   }
-  function loadLocal() { try { const s = localStorage.getItem(LS_KEY); return s ? normalize(JSON.parse(s)) : null; } catch (e) { return null; } }
+  // Al abrir bien se guarda un respaldo. Si un día los datos salen dañados, se recupera ese respaldo
+  // y lo dañado se aparta, en vez de empezar de cero y machacarlo.
+  let recovered = '';
+  function loadLocal() {
+    let s = null;
+    try { s = localStorage.getItem(LS_KEY); } catch (e) { return null; }
+    if (!s) return null;
+    try {
+      const d = normalize(JSON.parse(s));
+      try { localStorage.setItem(LS_KEY + '-respaldo', s); } catch (e) {}
+      return d;
+    } catch (e) {}
+    try { localStorage.setItem(LS_KEY + '-danado', s); } catch (e) {}
+    try {
+      const r = localStorage.getItem(LS_KEY + '-respaldo');
+      // savedAt 0: en este arranque no se borra ninguna foto.
+      if (r) { const d = Object.assign(normalize(JSON.parse(r)), { savedAt: 0 }); recovered = 'Los datos estaban dañados. Se ha recuperado lo que había la última vez que abriste la app.'; return d; }
+    } catch (e) {}
+    recovered = 'No se han podido leer los datos. Carga tu última copia desde Ajustes.';
+    return null;
+  }
   // ---------- Fotos de Compras ----------
   // Van aparte, en IndexedDB del propio iPhone, porque ocupan mucho más que el resto de datos.
   let fotoDbP = null;
@@ -848,7 +896,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const inc = pend.filter((e) => e.sign > 0);
     const incIn = entries.filter((e) => e.sign > 0 && p.done[e.src.id] === true);
     const fij = pend.filter((e) => e.sign < 0 && e.kind !== 'deuda' && groupOf(e) === 'fijos');
-    const deu = pend.filter((e) => e.kind === 'deuda');
+    const deu = pend.filter((e) => e.kind === 'deuda' || (e.sign < 0 && groupOf(e) === 'deudas'));
     const otr = pend.filter((e) => e.sign < 0 && e.kind !== 'deuda' && groupOf(e) === 'puntuales');
     const saldo = num(p.saldo);
     const moved = entries.filter((e) => { const v = p.done[e.src.id]; return v && typeof v === 'object' && v.c != null; });
@@ -861,6 +909,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   const Icon = ({ children, size }) => html`<svg width=${size || 22} height=${size || 22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">${children}</svg>`;
   const Check = ({ color }) => html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=${color || '#FFFFFF'} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>`;
   const Chev = ({ open }) => html`<svg className=${'chev' + (open ? ' open' : '')} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>`;
+  const Star = ({ on, size }) => html`<svg width=${size || 14} height=${size || 14} viewBox="0 0 24 24" fill=${on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" opacity=${on ? 1 : 0.45} aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1-5.5-3-5.5 3 1.2-6.1L3.2 9.6l6.1-.8z"></path></svg>`;
+  const starTxt = (n) => (n ? n + (n === 1 ? ' estrella' : ' estrellas') : 'Sin estrellas');
+  const Stars = ({ n, size }) => html`<span className="stars" role="img" aria-label=${starTxt(n)}>${[1, 2, 3].map((i) => html`<${Star} key=${i} on=${i <= n} size=${size} />`)}</span>`;
   const Plus = () => html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>`;
 
   // ---------- PDF de la lista de compras ----------
@@ -1143,7 +1194,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const [openComp, setOpenComp] = useState(false);
     const [dragState, setDragState] = useState(null);
     const [confirmClean, setConfirmClean] = useState(null);
-    const [compCat, setCompCat] = useState('capricho');
+    const [catSel, setCatSel] = useState([]);
+    const [catEdit, setCatEdit] = useState(null);
     const [confirmNext, setConfirmNext] = useState(false);
     const [showCarry, setShowCarry] = useState(false);
     const [toast, setToast] = useState(null);
@@ -1162,6 +1214,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     drag.setDrag = setDragState;
     drag.commit = (list, ids) => setData((d) => {
       const order = Object.assign({}, d.order || {});
+      if (list === 'compras') {
+        // Con un filtro puesto solo se mueven entre sí las que se ven; el resto conserva su sitio.
+        const moved = ids.slice();
+        ids = capOrder(d.caprichos.filter((x) => !x.bought)).map((x) => (ids.indexOf(x.id) >= 0 ? moved.shift() : x.id));
+      }
       ids.forEach((id, i) => { order[id] = i; });
       const prefs2 = list.indexOf('compras') === 0 ? Object.assign({}, d.prefs, { capSort: 'manual' }) : d.prefs;
       return Object.assign({}, d, { order, prefs: prefs2, savedAt: Date.now() });
@@ -1177,6 +1234,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
     useEffect(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} }, []);
     useEffect(() => { saveLocal(data); }, [data]);
+    useEffect(() => { if (recovered) { showToast(recovered); recovered = ''; } }, []);
     useEffect(() => {
       // Carga las fotos y borra las que ya no usa ninguna compra (solo si los datos se cargaron bien).
       fotoAll().then((all) => {
@@ -1265,6 +1323,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const change = (fn) => setData((d) => Object.assign(fn(d), { savedAt: Date.now() }));
     const setPrefs = (patch) => change((d) => Object.assign({}, d, { prefs: Object.assign({}, d.prefs, patch) }));
     const capSort = prefs.capSort || 'imp';
+    const NEWCAT = '+';
+    // Categorías marcadas en Compras (ninguna = todas). '' es «Sin categoría».
+    const catOn = catSel.filter((id) => (id ? data.cats.some((k) => k.id === id) : data.caprichos.some((x) => !x.cat)));
     const setCapSort = (v) => setPrefs({ capSort: v });
     const ordMap = data.order || {};
     const ordered = (list, arr, idOf) => {
@@ -1272,7 +1333,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         const pos = {}; dragState.ids.forEach((id, i) => { pos[id] = i; });
         return arr.slice().sort((a, b) => (pos[idOf(a)] != null ? pos[idOf(a)] : 1e9) - (pos[idOf(b)] != null ? pos[idOf(b)] : 1e9));
       }
-      return arr.map((x, i) => [x, i]).sort((a, b) => (ordMap[idOf(a[0])] != null ? ordMap[idOf(a[0])] : 1e6 + a[1]) - (ordMap[idOf(b[0])] != null ? ordMap[idOf(b[0])] : 1e6 + b[1])).map((q) => q[0]);
+      // Lo que viene pendiente de otro mes sale arriba, hasta que lo muevas a mano.
+      const posOf = (q) => { const o = ordMap[idOf(q[0])]; return o != null ? o : (q[0].src && q[0].src.from != null ? -1e6 : 1e6) + q[1]; };
+      return arr.map((x, i) => [x, i]).sort((a, b) => posOf(a) - posOf(b)).map((q) => q[0]);
     };
     const pi = Math.min(piSel == null ? todayIndex(data.periods) : piSel, data.periods.length - 1);
     const setPeriod = (patch) => change((d) => Object.assign({}, d, { periods: d.periods.map((p, i) => (i === pi ? Object.assign({}, p, patch) : p)) }));
@@ -1319,7 +1382,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
     const openItem = (kind, obj) => setEdit({ kind, id: obj ? obj.id : null, name: obj ? obj.name : '', amount: obj ? rs(obj.amount) : '', sign: obj ? obj.sign : -1, approx: obj ? !!obj.approx : false, freq: kind === 'fijo' ? obj.freq : 0, start: obj && obj.start != null ? obj.start : null,
       months: obj && obj.end != null ? obj.end - obj.start + 1 : 1,
-      group: obj ? (obj.group || (kind === 'fijo' ? 'fijos' : 'puntuales')) : 'puntuales', groupTouched: !!obj,
+      group: obj ? (obj.group || (kind === 'fijo' ? 'fijos' : 'puntuales')) : 'puntuales', groupTouched: !!obj, fromDeuda: !!(obj && obj.group === 'deudas'),
       altOn: !!(obj && obj.alt), altWhen: obj && obj.alt ? obj.alt.whenId : '', altAmount: obj && obj.alt ? rs(obj.alt.amount) : '' });
     // Mes de referencia de la ficha: por defecto el que estás viendo en «Mi mes» (si está cerca del actual).
     const debtMis = [REFMI - 1, REFMI, REFMI + 1];
@@ -1328,8 +1391,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       setDEdit(d ? { id: d.id, name: d.name, cuota: rs(d.cuota), mi, n: String(Math.max(1, nAt(d, mi))), total: String(d.total) } : { id: null, name: '', cuota: '', mi, n: '1', total: '12' });
     };
     const openCap = (x) => setCEdit(x
-      ? { id: x.id, name: x.name, amount: rs(x.amount), where: x.where || '', link: x.link || '', imp: x.imp, mi: x.mi, date: x.date || '', cat: x.cat || 'capricho', foto: x.foto || null, fotoUrl: (x.foto && fotos[x.foto]) || '', fotoNew: false }
-      : { id: null, name: '', amount: '', where: '', link: '', imp: 2, mi: null, date: '', cat: compCat, foto: null, fotoUrl: '', fotoNew: false });
+      ? { id: x.id, name: x.name, amount: rs(x.amount), where: x.where || '', link: x.link || '', imp: x.imp || 0, mi: x.mi, date: x.date || '', cat: x.cat || '', newCat: '', foto: x.foto || null, fotoUrl: (x.foto && fotos[x.foto]) || '', fotoNew: false }
+      : { id: null, name: '', amount: '', where: '', link: '', imp: 0, mi: null, date: '', cat: catOn.length === 1 ? catOn[0] : '', newCat: '', foto: null, fotoUrl: '', fotoNew: false });
     const pickFoto = (ev) => {
       const f = ev.target.files && ev.target.files[0];
       ev.target.value = '';
@@ -1339,7 +1402,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         .then((r) => setCEdit((e) => (e ? Object.assign({}, e, { fotoUrl: r.url, fotoNew: true, fotoBusy: false }) : e)))
         .catch(() => { setCEdit((e) => (e ? Object.assign({}, e, { fotoBusy: false }) : e)); showToast('No se pudo abrir esa foto.'); });
     };
-    const closeAll = () => { setEdit(null); setDEdit(null); setCEdit(null); setPdfOpt(null); };
+    const closeAll = () => { setEdit(null); setDEdit(null); setCEdit(null); setPdfOpt(null); setCatEdit(null); };
 
     const mkRow = (en) => {
       const x = en.src;
@@ -1425,6 +1488,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       setDrafts({});
       setEdit(null);
     };
+    const saveCats = () => {
+      const e = catEdit;
+      const gone = new Set(e.gone);
+      const names = {}; e.list.forEach((k) => { names[k.id] = (k.name || '').trim(); });
+      const add = (e.add || '').trim();
+      change((d) => {
+        let cats = d.cats.filter((k) => !gone.has(k.id)).map((k) => (names[k.id] ? Object.assign({}, k, { name: names[k.id] }) : k));
+        if (add && !cats.some((k) => k.name.toLowerCase() === add.toLowerCase())) cats = cats.concat([{ id: e.addId, name: add }]);
+        return Object.assign({}, d, { cats, caprichos: d.caprichos.map((x) => (gone.has(x.cat) ? Object.assign({}, x, { cat: '' }) : x)) });
+      });
+      setCatEdit(null);
+    };
     const saveDeuda = () => {
       const e = dEdit;
       const total = Math.max(1, parseInt(e.total, 10) || 1);
@@ -1449,8 +1524,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         }
         if (e.foto) fotoDel([e.foto]).catch(() => {});
       }
-      const vals = { name: (e.name || '').trim() || (e.cat === 'casa' ? 'Cosa para casa' : 'Capricho'), amount: num(e.amount), where: (e.where || '').trim(), link: (e.link || '').trim(), imp: e.imp, mi: e.mi, date: e.date, cat: e.cat || 'capricho', foto };
-      change((d) => Object.assign({}, d, { caprichos: e.id ? d.caprichos.map((x) => (x.id === e.id ? Object.assign({}, x, vals) : x)) : d.caprichos.concat([Object.assign({ id: uid(), bought: false }, vals)]) }));
+      // Categoría nueva: si ya hay una con ese nombre, se usa esa.
+      const nc = (e.newCat || '').trim();
+      const same = nc ? data.cats.find((k) => k.name.toLowerCase() === nc.toLowerCase()) : null;
+      const fresh = e.cat === NEWCAT && nc && !same ? { id: 'k' + uid(), name: nc } : null;
+      const cat = e.cat === NEWCAT ? (fresh || same || { id: '' }).id : e.cat || '';
+      const vals = { name: (e.name || '').trim() || 'Sin nombre', amount: num(e.amount), where: (e.where || '').trim(), link: (e.link || '').trim(), imp: e.imp, mi: e.mi, date: e.date, cat, foto };
+      change((d) => Object.assign({}, d, { cats: fresh ? d.cats.concat([fresh]) : d.cats, caprichos: e.id ? d.caprichos.map((x) => (x.id === e.id ? Object.assign({}, x, vals) : x)) : d.caprichos.concat([Object.assign({ id: uid(), bought: false }, vals)]) }));
       setCEdit(null);
     };
     const deleteSheet = () => {
@@ -1462,7 +1542,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       else if (cEdit && cEdit.id) change((d) => Object.assign({}, d, { caprichos: d.caprichos.filter((x) => x.id !== cEdit.id) }));
       closeAll();
     };
-    const saveSheet = () => { if (edit) saveItem(); else if (dEdit) saveDeuda(); else if (cEdit) saveCap(); else if (pdfOpt) exportPDF(); };
+    const saveSheet = () => { if (edit) saveItem(); else if (dEdit) saveDeuda(); else if (cEdit) saveCap(); else if (pdfOpt) exportPDF(); else if (catEdit) saveCats(); };
 
     // ---------- Pantallas ----------
     const group = (title, value, valueInc, rows) => html`<section className="card group" aria-label=${title}>
@@ -1472,36 +1552,43 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
     const nextName = MONTHS[(p.mi + 1) % 12];
     const nextSaldo = pi < data.periods.length - 1 ? String(data.periods[pi + 1].saldo || '').trim() : '';
-    const carryExp = c.fij.concat(c.deu, c.otr);
-    const carryList = c.inc.concat(carryExp);
+    const carryExp = L.fij.concat(L.deu, L.otr);
+    const carryList = L.inc.concat(carryExp);
+    // Si el día de cobro ya pasó, se puede pasar igualmente lo que quedó sin pagar.
+    const late = status2 === 'Ya cobraste';
+    const canPass = status2 === 'Ahora' || (late && (carryList.length > 0 || pi === data.periods.length - 1));
+    const onlyPend = late && !!nextSaldo;
     const carrySum = c.sum(carryExp);
     const carryIncSum = c.sum(c.inc);
-    const octText = 'Lo que te queda libre en ' + MONTHS[p.mi % 12] + ' (' + F(c.total) + ' €) pasa a ' + nextName +
+    const octText = onlyPend
+      ? 'Lo que quedó sin marcar en ' + MONTHS[p.mi % 12] + ' (' + carryList.length + ') pasa a ' + nextName + ', arriba en su sección y marcado con “' + SHORT[p.mi % 12] + '”. Lo que tienes puesto en la cuenta de ' + nextName + ' no cambia.'
+      : 'Lo que te queda libre en ' + MONTHS[p.mi % 12] + ' (' + F(c.total) + ' €) pasa a ' + nextName +
       (carryExp.length ? ', junto con lo que te falta por pagar (' + carryExp.length + (carryExp.length === 1 ? ' pago, ' : ' pagos, ') + F(carrySum) + ' €)' : '') +
       (c.inc.length ? (carryExp.length ? ' y' : ', junto con') + ' lo que te falta por cobrar (' + F(carryIncSum) + ' €)' : '') +
-      (carryList.length ? ', que aparecerá marcado con “' + SHORT[p.mi % 12] + '”' : '') +
-      '. ' + cap(MONTHS[p.mi % 12]) + ' se cierra hoy.' +
+      (carryList.length ? ', que aparecerá arriba en su sección, marcado con “' + SHORT[p.mi % 12] + '”' : '') + '.' +
+      (late ? '' : ' ' + cap(MONTHS[p.mi % 12]) + ' se cierra hoy.') +
       (nextSaldo ? ' Sustituye los ' + F(num(nextSaldo)) + ' € que tenías puestos en “Tengo en la cuenta” de ' + nextName + '.' : '');
     const passToNext = () => {
       const left = Math.round(c.total * 100) / 100;
       // Lo pendiente pasa al mes siguiente: la cuenta lleva el dinero sin descontarlo, y se descuenta allí.
       const toCarry = carryList.map((en) => ({
         id: uid() + en.src.id.slice(-3), name: en.kind === 'deuda' ? en.src.name + ' (cuota ' + en.n + ')' : en.src.name,
-        amount: en.amount, sign: en.sign, approx: !!en.src.approx, group: en.sign > 0 ? undefined : (en.kind === 'deuda' ? 'puntuales' : groupOf(en)), from: p.mi
+        amount: en.amount, sign: en.sign, approx: !!en.src.approx, group: en.sign > 0 ? undefined : (en.kind === 'deuda' ? 'deudas' : groupOf(en)), from: p.mi
       }));
       const startSaldo = Math.round((left - carryIncSum + carrySum) * 100) / 100;
       const oldCob = pd(p.cobro);
       change((d) => {
         const closedDone = Object.assign({}, d.periods[pi].done);
         carryList.forEach((en) => { closedDone[en.src.id] = { c: p.mi + 1 }; });
-        let periods = d.periods.map((q, i) => (i === pi ? Object.assign({}, q, { cobro: iso(t0), done: closedDone }) : q));
+        let periods = d.periods.map((q, i) => (i === pi ? Object.assign({}, q, { cobro: late ? q.cobro : iso(t0), done: closedDone }) : q));
         if (pi === periods.length - 1) {
           const want = Math.max(1, Math.min(31, parseInt(d.prefs.diaCobro, 10) || oldCob.getDate()));
-          const base = oldCob > t0 ? oldCob : t0;
-          const nd = new Date(base.getFullYear(), base.getMonth() + 1, Math.min(want, new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate()));
+          const cobIn = (k) => new Date(oldCob.getFullYear(), oldCob.getMonth() + k, Math.min(want, new Date(oldCob.getFullYear(), oldCob.getMonth() + k + 1, 0).getDate()));
+          let k = 1; while (cobIn(k) <= t0) k++;
+          const nd = cobIn(k);
           periods = periods.concat([{ mi: p.mi + 1, saldo: '', cobro: iso(nd), done: {}, items: [] }]);
         }
-        periods = periods.map((q, i) => (i === pi + 1 ? Object.assign({}, q, { saldo: rsS(startSaldo), items: toCarry.concat(q.items || []), carry: { amount: left, mi: p.mi, n: carryExp.length, debt: carrySum, ni: c.inc.length, cred: carryIncSum } }) : q));
+        periods = periods.map((q, i) => (i === pi + 1 ? Object.assign({}, q, onlyPend ? { items: toCarry.concat(q.items || []) } : { saldo: rsS(startSaldo), items: toCarry.concat(q.items || []), carry: { amount: left, mi: p.mi, n: carryExp.length, debt: carrySum, ni: c.inc.length, cred: carryIncSum } }) : q));
         return Object.assign({}, d, { periods });
       });
       setConfirmNext(false);
@@ -1540,6 +1627,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       </section>`;
     };
     const isEmpty = !data.fijos.length && !data.deudas.length && !data.caprichos.length && data.periods.every((q) => !String(q.saldo || '').trim() && !q.items.length);
+    // Si el mes cambió solo y en el anterior quedó algo sin marcar, se ofrece traerlo.
+    const leftN = pi > 0 && pi === todayIndex(data.periods) ? (() => { const q = calc(data, pi - 1); return q.inc.length + q.fij.length + q.deu.length + q.otr.length; })() : 0;
     const mainScreen = html`<div className="wrap" key="main">
       ${isEmpty ? html`<section className="card start" aria-label="Empezar">
         <b>Tu app está vacía</b>
@@ -1555,9 +1644,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
       <section className="hero" aria-label="Lo que puedo gastar">
         <div className="cardtop"><span className="lbl">Libre hasta que vuelva a cobrar</span>
-          ${status2 === 'Ahora' ? html`<button className=${'roundbtn onhero' + (confirmNext ? ' open' : '')} aria-expanded=${confirmNext ? 'true' : 'false'} aria-label=${'Ya he cobrado: pasar a ' + nextName} onClick=${() => setConfirmNext(!confirmNext)}><${Icon} size="18"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path><//></button>` : null}
+          ${canPass ? html`<button className=${'roundbtn onhero' + (confirmNext ? ' open' : '')} aria-expanded=${confirmNext ? 'true' : 'false'} aria-label=${'Ya he cobrado: pasar a ' + nextName} onClick=${() => setConfirmNext(!confirmNext)}><${Icon} size="18"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path><//></button>` : null}
         </div>
-        ${status2 === 'Ahora' && confirmNext ? html`<div className="heropanel" aria-label=${'Pasar a ' + nextName}>
+        ${canPass && confirmNext ? html`<div className="heropanel" aria-label=${'Pasar a ' + nextName}>
           <b>Ya he cobrado · pasar a ${nextName}</b>
           <p>${octText}</p>
           <div className="backup">
@@ -1586,6 +1675,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       <div className="sechead"><h2>Pendientes</h2><button className="btn-solid" onClick=${() => openItem('new', null)}><${Plus} />Añadir</button></div>
       <p className="note" style=${{ margin: '-6px 2px 0' }}>Mantén pulsado un elemento para moverlo. Con una sección cerrada, puedes mover la sección entera.</p>
 
+      ${leftN ? html`<button className="btn-dashed" onClick=${() => { setPiSel(pi - 1); setConfirmNext(true); try { window.scrollTo(0, 0); } catch (e) {} }}>${MONTHS[data.periods[pi - 1].mi % 12].replace(/^./, (q) => q.toUpperCase())}: ${leftN} sin marcar · Traer aquí</button>` : null}
       <div className="secs">${secList.map((sd) => collapsible(sd))}</div>
 
       <section className="group gray" aria-label="Cobrados">
@@ -1635,20 +1725,20 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     </div>`;
 
     // Caprichos
-    const IMP = { 3: ['Importante', 'hi'], 2: ['Me apetece', 'md'], 1: ['Sin prisa', ''] };
     const whenKey = (x) => (x.date ? pd(x.date).getTime() : x.mi != null ? new Date(Math.floor(x.mi / 12), x.mi % 12, 28).getTime() : Infinity);
-    const inCat = (x) => (x.cat || 'capricho') === compCat;
-    const isCasa = compCat === 'casa';
-    const countCat = (cat) => data.caprichos.filter((x) => !x.bought && (x.cat || 'capricho') === cat).length;
-    const capList = 'compras-' + compCat;
-    // Lo pendiente de una lista, en el mismo orden que se ve en pantalla.
-    const capSorted = (cat) => {
-      const lst = 'compras-' + cat;
-      const base = data.caprichos.filter((x) => !x.bought && (x.cat || 'capricho') === cat);
-      return capSort === 'manual' || (dragState && dragState.list === lst) ? ordered(lst, base, (x) => x.id) : base.slice().sort((a, b) => (capSort === 'imp' ? (b.imp - a.imp) || (whenKey(a) - whenKey(b)) : (whenKey(a) - whenKey(b)) || (b.imp - a.imp)));
-    };
-    const capPend = capSorted(compCat);
-    const capBought = data.caprichos.filter((x) => x.bought && inCat(x));
+    const catOf = (x) => x.cat || '';
+    const catName = (id) => { const k = data.cats.find((y) => y.id === id); return k ? k.name : 'Sin categoría'; };
+    const shown = (x) => !catOn.length || catOn.indexOf(catOf(x)) >= 0;
+    // Orden de las compras, sin contar lo que se esté arrastrando.
+    const capOrder = (arr) => (capSort === 'manual'
+      ? arr.map((x, i) => [ordMap[x.id] != null ? ordMap[x.id] : 1e6 + i, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2])
+      : arr.slice().sort((a, b) => (capSort === 'imp' ? ((b.imp || 0) - (a.imp || 0)) || (whenKey(a) - whenKey(b) || 0) : (whenKey(a) - whenKey(b) || 0) || ((b.imp || 0) - (a.imp || 0)))));
+    const pendAll = data.caprichos.filter((x) => !x.bought);
+    const dragCap = !!(dragState && dragState.list === 'compras');
+    const capPend = dragCap ? ordered('compras', pendAll.filter(shown), (x) => x.id) : capOrder(pendAll.filter(shown));
+    const capBought = data.caprichos.filter((x) => x.bought && shown(x));
+    const catChips = data.cats.map((k) => k.id).concat(data.cats.length && data.caprichos.some((x) => !x.cat) ? [''] : []);
+    const toggleCat = (id) => setCatSel(catOn.indexOf(id) >= 0 ? catOn.filter((k) => k !== id) : catOn.concat([id]));
     const linkRe = /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i;
     // Mes en el que se apunta una compra: el que estás viviendo ahora.
     const buyPi = (() => { const tI = todayIndex(data.periods); return status2 === 'Ahora' ? pi : tI; })();
@@ -1702,16 +1792,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       change((d) => { const per = d.periods.slice(); removeCompra(per, { id: it.compra }); return Object.assign({}, d, { periods: per }); });
     };
     // Exportar las listas de compras a un PDF con tabla
-    const LISTNAME = { capricho: 'Caprichos', casa: 'Cosas para casa' };
-    const capBoughtOf = (cat) => data.caprichos.filter((x) => x.bought && (x.cat || 'capricho') === cat);
     const openPdf = () => {
       const last = prefs.pdf || {};
-      setPdfOpt({ list: last.list === 'ambas' ? 'ambas' : compCat, bought: !!last.bought, when: !!last.when, imp: !!last.imp, fotos: !!last.fotos });
+      setPdfOpt({ all: !catOn.length, bought: !!last.bought, when: !!last.when, imp: !!last.imp, fotos: !!last.fotos });
     };
-    const pdfCats = (o) => (o.list === 'ambas' ? ['capricho', 'casa'] : [o.list]);
+    const pdfPend = (o) => capOrder(pendAll.filter((x) => o.all || shown(x)));
+    const pdfBought = (o) => (o.bought ? data.caprichos.filter((x) => x.bought && (o.all || shown(x))) : []);
+    // Una tabla por categoría, solo de las que tengan algo.
+    const pdfCats = (o) => { const has = new Set(pdfPend(o).concat(pdfBought(o)).map(catOf)); return data.cats.map((k) => k.id).concat(['']).filter((id) => has.has(id)); };
     const exportPDF = async () => {
       const o = pdfOpt; if (!o) return;
       const cats = pdfCats(o);
+      if (!cats.length) { showToast('No hay nada que exportar.'); return; }
       const land = o.when || o.imp;
       const nn = (n, a, b) => n + ' ' + (n === 1 ? a : b);
       const isURL = (u) => /^https?:\/\//i.test(u) || linkRe.test(u);
@@ -1726,7 +1818,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       // Miniaturas para el PDF (JPEG pequeño, se mete tal cual en el archivo)
       const mini = {};
       if (o.fotos) {
-        const keys = Array.from(new Set(cats.reduce((a, k) => a.concat(capSorted(k), o.bought ? capBoughtOf(k) : []), []).map((x) => x.foto).filter((k) => k && fotos[k])));
+        const keys = Array.from(new Set(cats.reduce((a, k) => a.concat(pdfPend(o).concat(pdfBought(o)).filter((x) => catOf(x) === k)), []).map((x) => x.foto).filter((k) => k && fotos[k])));
         for (const k of keys) {
           try { const r = await fotoReduce(fotos[k], 260, 0.8); mini[k] = { data: atob(r.url.split(',')[1]), w: r.w, h: r.h }; } catch (e) {}
         }
@@ -1741,28 +1833,28 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           price: { t: fmt(x.amount) + ' €' },
           where: wl ? { t: short(w).split('/')[0], url: w } : { t: w },
           when: { t: whenTxt(x) },
-          imp: { t: (IMP[x.imp] || IMP[2])[0] },
+          imp: { t: starTxt(x.imp || 0) },
           link: ll ? { t: short(l), url: l } : { t: l } } };
       };
       let grand = 0;
       const sections = cats.map((cat) => {
-        const pend = capSorted(cat); const bought = o.bought ? capBoughtOf(cat) : [];
+        const pend = pdfPend(o).filter((x) => catOf(x) === cat); const bought = pdfBought(o).filter((x) => catOf(x) === cat);
         const sp = pend.reduce((a, x) => a + x.amount, 0); const sb = bought.reduce((a, x) => a + x.amount, 0);
         grand += sp;
         const totals = [[bought.length ? 'Total pendiente' : 'Total', fmt(sp) + ' €']];
         if (bought.length) totals.push(['Ya comprado', fmt(sb) + ' €', true]);
-        return { title: LISTNAME[cat], info: nn(pend.length, 'cosa pendiente', 'cosas pendientes') + (bought.length ? ' · ' + nn(bought.length, 'comprada', 'compradas') : ''),
+        return { title: cat || data.cats.length ? catName(cat) : 'Compras', info: nn(pend.length, 'cosa pendiente', 'cosas pendientes') + (bought.length ? ' · ' + nn(bought.length, 'comprada', 'compradas') : ''),
           rows: pend.concat(bought).map(rowOf), totals, empty: 'Nada pendiente en esta lista.' };
       });
       const t = today();
       const order = { imp: 'ordenado por importancia', fecha: 'ordenado por fecha', manual: 'en mi orden' }[capSort] || '';
       let bytes;
       try {
-        bytes = shoppingPDF({ title: 'Lista de compras', subtitle: (cats.length > 1 ? 'Caprichos y cosas para casa' : LISTNAME[cats[0]]) + ' · ' + t.getDate() + ' de ' + MONTHS[t.getMonth()] + ' de ' + t.getFullYear() + ' · ' + order,
-          footer: 'Mi mes · Lista de compras', accent: hexRGB(acc[0]), landscape: land, sumCol: 'price', cols, sections, grand: cats.length > 1 ? ['Total de las dos listas', fmt(grand) + ' €'] : null });
+        bytes = shoppingPDF({ title: 'Lista de compras', subtitle: (o.all ? 'Todas las compras' : cats.map(catName).join(', ')) + ' · ' + t.getDate() + ' de ' + MONTHS[t.getMonth()] + ' de ' + t.getFullYear() + ' · ' + order,
+          footer: 'Mi mes · Lista de compras', accent: hexRGB(acc[0]), landscape: land, sumCol: 'price', cols, sections, grand: cats.length > 1 ? ['Total de todo', fmt(grand) + ' €'] : null });
       } catch (e) { showToast('No se pudo crear el PDF.'); return; }
-      const name = 'compras-' + (cats.length > 1 ? '' : cats[0] === 'casa' ? 'casa-' : 'caprichos-') + iso(t) + '.pdf';
-      setPrefs({ pdf: { list: o.list === 'ambas' ? 'ambas' : 'una', bought: o.bought, when: o.when, imp: o.imp, fotos: o.fotos } });
+      const name = 'compras-' + iso(t) + '.pdf';
+      setPrefs({ pdf: { bought: o.bought, when: o.when, imp: o.imp, fotos: o.fotos } });
       setPdfOpt(null);
       try {
         const file = new File([bytes], name, { type: 'application/pdf' });
@@ -1784,15 +1876,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const caprichosScreen = html`<div className="wrap" key="caprichos">
       <header className="pagehead"><div><span className="eyebrow">Lo que quiero o necesito comprar</span><h1 className="h1">Compras</h1></div>
         <div className="headbtns">
-          <button className="btn-soft" onClick=${openPdf} aria-label="Exportar las listas a PDF"><${Icon} size="17"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 11v6M9 14l3 3 3-3"></path><//>PDF</button>
+          <button className="btn-soft" onClick=${openPdf} aria-label="Exportar las compras a PDF"><${Icon} size="17"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 11v6M9 14l3 3 3-3"></path><//>PDF</button>
           <button className="btn-acc" onClick=${() => openCap(null)}><${Plus} />Añadir</button>
         </div></header>
-      <div className="segctl" role="group" aria-label="Lista" style=${{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', background: 'var(--card)' }}>
-        <button aria-pressed=${!isCasa ? 'true' : 'false'} onClick=${() => setCompCat('capricho')} style=${!isCasa ? { background: 'var(--solid)', color: 'var(--onSolid)' } : null}>Caprichos${countCat('capricho') ? ' · ' + countCat('capricho') : ''}</button>
-        <button aria-pressed=${isCasa ? 'true' : 'false'} onClick=${() => setCompCat('casa')} style=${isCasa ? { background: 'var(--solid)', color: 'var(--onSolid)' } : null}>Cosas casa${countCat('casa') ? ' · ' + countCat('casa') : ''}</button>
+      <div className="cats" role="group" aria-label="Filtrar por categoría">
+        <button className="chip" aria-pressed=${!catOn.length ? 'true' : 'false'} onClick=${() => setCatSel([])}>Todas<small>${pendAll.length}</small></button>
+        ${catChips.map((id) => html`<button key=${id || 'sin'} className="chip" aria-pressed=${catOn.indexOf(id) >= 0 ? 'true' : 'false'} onClick=${() => toggleCat(id)}>${catName(id)}<small>${pendAll.filter((x) => catOf(x) === id).length}</small></button>`)}
+        <button className="chip" onClick=${() => setCatEdit({ list: data.cats.map((k) => ({ id: k.id, name: k.name })), gone: [], sure: null, add: '', addId: 'k' + uid() })}>${data.cats.length ? 'Editar categorías' : '+ Crear categoría'}</button>
       </div>
       <div className="sum2">
-        <div className="dk"><span>${capPend.length + (isCasa ? (capPend.length === 1 ? ' cosa pendiente' : ' cosas pendientes') : (capPend.length === 1 ? ' capricho pendiente' : ' caprichos pendientes'))}</span><b>${F(capPend.reduce((a, x) => a + x.amount, 0))} €</b></div>
+        <div className="dk"><span>${capPend.length + (capPend.length === 1 ? ' cosa pendiente' : ' cosas pendientes')}</span><b>${F(capPend.reduce((a, x) => a + x.amount, 0))} €</b></div>
         <div className="lt"><span>Libre en ${curLibreMonth}</span><b>${F(curLibre)} €</b>${curDays > 0 ? html`<small><b>${F(curLibre / curDays)} €</b> al día</small>` : null}</div>
       </div>
       <div className="segctl on-page" role="group" aria-label="Ordenar" style=${{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
@@ -1801,15 +1894,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         <button aria-pressed=${capSort === 'manual' ? 'true' : 'false'} onClick=${() => setCapSort('manual')} style=${{ fontSize: '14px' }}>Mi orden</button>
       </div>
       ${capPend.length > 1 ? html`<p className="note" style=${{ margin: '-4px 2px 0' }}>Mantén pulsado un elemento y arrástralo para cambiar el orden.</p>` : null}
-      ${capPend.length ? capPend.map((x) => {
+      ${capPend.length ? capPend.map((x, xi) => {
         const isLink = linkRe.test(x.where || '');
         let when = 'Sin fecha';
         if (x.date) { const d = pd(x.date); when = d.getDate() + ' ' + miShort(miOf(d), CURY); }
         else if (x.mi != null) when = cap(miName(x.mi, CURY));
-        const ii = IMP[x.imp] || IMP[2];
+        const st = x.imp || 0;
+        // Al ordenar por importancia, un título por cada grupo de estrellas.
+        const head = capSort === 'imp' && !dragCap && (xi === 0 || (capPend[xi - 1].imp || 0) !== st) ? capPend.filter((y) => (y.imp || 0) === st) : null;
         const hasWhen = !!x.date || x.mi != null;
         const href = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
-        return html`<article className="card cap" key=${x.id} data-id=${x.id} onPointerDown=${dragStart(capList, x.id, capPend.map((y) => y.id))}>
+        return html`<${React.Fragment} key=${x.id}>${head ? html`<div className="stargroup">${st ? html`<${Stars} n=${st} size=${17} />` : html`<span>Sin estrellas</span>`}<span>${F(head.reduce((a, y) => a + y.amount, 0))} €</span></div>` : null}
+        <article className="card cap" data-id=${x.id} onPointerDown=${dragStart('compras', x.id, capPend.map((y) => y.id))}>
           <div className="caprow">
             <button className="chk" role="checkbox" aria-checked="false" aria-label=${'Marcar como comprado: ' + x.name} onClick=${guard(() => toggleBought(x))}><span className="box"></span></button>
             <div className="capbody">
@@ -1817,7 +1913,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 <span className="l1"><b>${x.name}</b><span className="p">${F(x.amount)} €</span></span>
               </button>
               <div className="pills">
-                <span className=${'pill ' + ii[1]}>${ii[0]}</span>
+                ${capSort !== 'imp' || dragCap ? html`<span className="pill"><${Stars} n=${st} /></span>` : null}
+                ${data.cats.length ? html`<span className="pill">${catName(catOf(x))}</span>` : null}
                 ${hasWhen ? html`<span className="pill"><${Icon} size="13"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path><//>${when}</span>` : null}
                 ${x.link ? html`<a className="linkbtn" href=${href(x.link)} target="_blank" rel="noopener" aria-label=${'Ver producto: ' + x.name}><${Icon} size="15"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path><//></a>` : null}
                 ${x.where ? (isLink
@@ -1827,8 +1924,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             </div>
             ${x.foto && fotos[x.foto] ? html`<button className="fotothumb" onClick=${guard(() => setFotoView(fotos[x.foto]))} aria-label=${'Ver foto de ' + x.name}><img src=${fotos[x.foto]} alt="" /></button>` : null}
           </div>
-        </article>`;
-      }) : html`<p className="card" style=${{ margin: 0, padding: '18px', color: 'var(--muted)' }}>${isCasa ? 'Nada pendiente para casa. Apunta aquí lo que haga falta comprar.' : 'Nada pendiente. Apunta aquí lo próximo que te apetezca comprar.'}</p>`}
+        </article><//>`;
+      }) : html`<p className="card" style=${{ margin: 0, padding: '18px', color: 'var(--muted)' }}>${catOn.length ? 'Nada pendiente en lo que has marcado.' : 'Nada pendiente. Apunta aquí lo próximo que quieras comprar.'}</p>`}
       <section className="group gray" aria-label="Comprados">
         <button className="toggle" aria-expanded=${openComp ? 'true' : 'false'} onClick=${() => setOpenComp(!openComp)}>
           <${Chev} open=${openComp} /><span className="tx"><b>Comprados</b></span>
@@ -1984,7 +2081,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         </div>
         ${edit.sign < 0 ? html`<div className="fld" role="group" aria-label="Grupo"><span className="lbl">Agrupar en</span>
           <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' }}>
-            ${[['fijos', 'Fijos'], ['puntuales', 'Puntuales']].map((g) => html`<button key=${g[0]} className="chip" aria-pressed=${edit.group === g[0] ? 'true' : 'false'} onClick=${() => setEdit(Object.assign({}, edit, { group: g[0], groupTouched: true }))}>${edit.group === g[0] ? '✓ ' : ''}${g[1]}</button>`)}
+            ${(edit.fromDeuda ? [['deudas', 'Deudas'], ['puntuales', 'Puntuales']] : [['fijos', 'Fijos'], ['puntuales', 'Puntuales']]).map((g) => html`<button key=${g[0]} className="chip" aria-pressed=${edit.group === g[0] ? 'true' : 'false'} onClick=${() => setEdit(Object.assign({}, edit, { group: g[0], groupTouched: true }))}>${edit.group === g[0] ? '✓ ' : ''}${g[1]}</button>`)}
           </div></div>` : html`<p className="note" style=${{ margin: '-6px 0 0' }}>Los ingresos son una previsión: no se suman a lo que tienes hasta que los marques como recibidos.</p>`}
         <div className="fld"><label htmlFor="e-name">Concepto</label><input id="e-name" className="inp" placeholder="Comida, luz, regalo…" value=${edit.name} onChange=${(e) => setEdit(Object.assign({}, edit, { name: e.target.value }))} /></div>
         <div style=${{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '12px', alignItems: 'end' }}>
@@ -1999,7 +2096,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           </div>
           <span className="note">${nMonths === 1 ? 'Solo aparece en ' + MONTHS[startMi % 12] + '.' : 'Aparecerá en tus puntuales de ' + MONTHS[startMi % 12] + ' a ' + miName(startMi + nMonths - 1, CURY) + ' (' + nMonths + ' meses) y luego desaparece sola.'}</span>
         </div>` : null}
-        ${puntSheet ? null : html`<div className="fld" role="group" aria-label="Frecuencia"><span className="lbl">¿Cada cuánto?</span>
+        ${puntSheet || (edit.sign < 0 && edit.group === 'deudas') ? null : html`<div className="fld" role="group" aria-label="Frecuencia"><span className="lbl">¿Cada cuánto?</span>
           <div className="chips">${[[0, 'Solo este mes'], [1, 'Cada mes'], [2, 'Cada 2 meses'], [3, 'Cada 3 meses'], [12, 'Cada año']].map((q) => html`<button key=${q[0]} className="chip" aria-pressed=${fq === q[0] ? 'true' : 'false'} onClick=${() => setEdit(Object.assign({}, edit, { freq: q[0] }, edit.groupTouched ? {} : { group: q[0] > 0 ? 'fijos' : 'puntuales' }))}>${q[1]}</button>`)}</div>
           <span className="note">${fq === 0 ? 'Solo aparece en ' + MONTHS[p.mi % 12] + '.' : 'Aparecerá sola en tu lista ' + (fq === 1 ? 'todos los meses' : fq === 12 ? 'una vez al año' : 'cada ' + fq + ' meses') + ' desde ' + MONTHS[p.mi % 12] + '. Al marcarla como cobrada solo se marca en ese mes.'}</span>
         </div>`}
@@ -2031,15 +2128,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         <span className="note">Te quedan ${tot - n + 1} cuotas contando la de ${MONTHS[dEdit.mi % 12]}: ${F((tot - n + 1) * num(dEdit.cuota))} €. Cada cuota aparecerá sola en los pendientes de su mes.</span>
       <//>`;
     } else if (cEdit) {
-      const casa = cEdit.cat === 'casa';
-      sheetTitle = cEdit.id ? (casa ? 'Editar cosa para casa' : 'Editar capricho') : (casa ? 'Nueva cosa para casa' : 'Nuevo capricho');
+      sheetTitle = cEdit.id ? 'Editar compra' : 'Nueva compra';
       const noDate = cEdit.mi == null && !cEdit.date;
       sheetBody = html`<${React.Fragment}>
-        <div className="segctl" role="group" aria-label="Lista" style=${{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-          <button aria-pressed=${!casa ? 'true' : 'false'} onClick=${() => setCEdit(Object.assign({}, cEdit, { cat: 'capricho' }))}>Capricho</button>
-          <button aria-pressed=${casa ? 'true' : 'false'} onClick=${() => setCEdit(Object.assign({}, cEdit, { cat: 'casa' }))}>Cosas casa</button>
-        </div>
         <div className="fld"><label htmlFor="c-name">Concepto</label><input id="c-name" className="inp" placeholder="¿Qué te quieres comprar?" value=${cEdit.name} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { name: e.target.value }))} /></div>
+        <div className="fld"><label htmlFor="c-cat">Categoría</label>
+          <div className="selwrap"><select id="c-cat" className="inp" value=${cEdit.cat} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { cat: e.target.value }))}>
+            <option value="">Sin categoría</option>
+            ${data.cats.map((k) => html`<option key=${k.id} value=${k.id}>${k.name}</option>`)}
+            <option value=${NEWCAT}>+ Crear categoría nueva…</option>
+          </select><${Chev} /></div>
+          ${cEdit.cat === NEWCAT ? html`<input className="inp" autoFocus aria-label="Nombre de la categoría nueva" placeholder="Impresora 3D, periquitos…" maxLength="30" value=${cEdit.newCat} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { newCat: e.target.value }))} />` : null}
+        </div>
         <div className="fld"><label htmlFor="c-amount">Cantidad (€)</label><input id="c-amount" className="inp big" inputMode="decimal" placeholder="0" value=${cEdit.amount} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { amount: e.target.value }))} /></div>
         <div className="fld"><label htmlFor="c-where">Lugar o web</label><input id="c-where" className="inp" placeholder="Tienda o web" value=${cEdit.where} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { where: e.target.value }))} style=${{ fontWeight: 500 }} /></div>
         <div className="fld"><label htmlFor="c-link">Enlace del producto <span style=${{ fontWeight: 500 }}>(opcional)</span></label><input id="c-link" className="inp" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" placeholder="Pega aquí el enlace" value=${cEdit.link} onChange=${(e) => setCEdit(Object.assign({}, cEdit, { link: e.target.value }))} style=${{ fontWeight: 500 }} /></div>
@@ -2053,7 +2153,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             : html`<label className="fotoadd filebtn"><${Icon} size="20"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle><//>${cEdit.fotoBusy ? 'Preparando foto…' : 'Hacer o elegir una foto'}<input type="file" accept="image/*" onChange=${pickFoto} /></label>`}
         </div>
         <div className="fld" role="group" aria-label="Importancia"><span className="lbl">Importancia</span>
-          <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px' }}>${[[3, 'Importante'], [2, 'Me apetece'], [1, 'Sin prisa']].map((q) => html`<button key=${q[0]} className="chip" aria-pressed=${cEdit.imp === q[0] ? 'true' : 'false'} onClick=${() => setCEdit(Object.assign({}, cEdit, { imp: q[0] }))}>${q[1]}</button>`)}</div></div>
+          <div className="starpick">${[1, 2, 3].map((q) => html`<button key=${q} aria-label=${starTxt(q)} aria-pressed=${cEdit.imp === q ? 'true' : 'false'} onClick=${() => setCEdit(Object.assign({}, cEdit, { imp: cEdit.imp === q ? 0 : q }))}><${Star} on=${q <= cEdit.imp} size=${32} /></button>`)}<span>${starTxt(cEdit.imp)}</span></div>
+          <span className="note">Toca otra vez la última estrella para quitarlas todas.</span></div>
         <div className="fld" role="group" aria-label="Cuándo"><span className="lbl">¿Cuándo lo comprarías?</span>
           <div className="months">${Array.from({ length: 12 }, (_, k) => CURMI + k).map((mi) => html`<button key=${mi} aria-pressed=${cEdit.mi === mi && !cEdit.date ? 'true' : 'false'} onClick=${() => setCEdit(Object.assign({}, cEdit, { mi, date: '' }))}>${miShort(mi, CURY)}</button>`)}</div>
           <button className="nodate" aria-pressed=${noDate ? 'true' : 'false'} onClick=${() => setCEdit(Object.assign({}, cEdit, { mi: null, date: '' }))}>Sin fecha</button></div>
@@ -2064,27 +2165,39 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       <//>`;
     } else if (pdfOpt) {
       sheetTitle = 'Exportar a PDF';
-      const cats = pdfCats(pdfOpt);
-      const pendN = cats.reduce((a, k) => a + capSorted(k).length, 0);
-      const pendT = cats.reduce((a, k) => a + capSorted(k).reduce((b, x) => b + x.amount, 0), 0);
-      const boughtN2 = pdfOpt.bought ? cats.reduce((a, k) => a + capBoughtOf(k).length, 0) : 0;
+      const pendN = pdfPend(pdfOpt).length;
+      const pendT = pdfPend(pdfOpt).reduce((a, x) => a + x.amount, 0);
+      const boughtN2 = pdfBought(pdfOpt).length;
       const setO = (patch) => setPdfOpt(Object.assign({}, pdfOpt, patch));
       sheetBody = html`<${React.Fragment}>
-        <div className="fld" role="group" aria-label="Lista"><span className="lbl">¿Qué lista?</span>
-          <div className="segctl" style=${{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-            ${[['capricho', 'Caprichos'], ['casa', 'Cosas casa'], ['ambas', 'Las dos']].map((q) => html`<button key=${q[0]} aria-pressed=${pdfOpt.list === q[0] ? 'true' : 'false'} onClick=${() => setO({ list: q[0] })} style=${{ fontSize: '14px' }}>${q[1]}</button>`)}
-          </div></div>
+        ${catOn.length ? html`<div className="fld" role="group" aria-label="Categorías"><span className="lbl">¿Qué categorías?</span>
+          <div className="segctl" style=${{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+            ${[[false, 'Las marcadas'], [true, 'Todas']].map((q) => html`<button key=${q[1]} aria-pressed=${pdfOpt.all === q[0] ? 'true' : 'false'} onClick=${() => setO({ all: q[0] })} style=${{ fontSize: '14px' }}>${q[1]}</button>`)}
+          </div>
+          ${pdfOpt.all ? null : html`<span className="note">${catOn.map(catName).join(', ')}</span>`}</div>` : null}
         <div className="fld"><span className="lbl">Columnas de la tabla</span>
           <div className="pdfcols">${['Nombre', 'Precio', 'Dónde comprarlo', 'Enlace'].map((k) => html`<span key=${k}><${Check} color="currentColor" />${k}</span>`)}</div></div>
         <div>
           ${toggleRow(pdfOpt.when, () => setO({ when: !pdfOpt.when }), 'Añadir «Cuándo»', 'El mes o el día en que lo comprarías')}
-          ${toggleRow(pdfOpt.imp, () => setO({ imp: !pdfOpt.imp }), 'Añadir «Importancia»', 'Importante, Me apetece o Sin prisa')}
+          ${toggleRow(pdfOpt.imp, () => setO({ imp: !pdfOpt.imp }), 'Añadir «Importancia»', 'De ninguna a tres estrellas')}
           ${toggleRow(pdfOpt.fotos, () => setO({ fotos: !pdfOpt.fotos }), 'Añadir las fotos', 'Una miniatura de cada cosa que tenga foto')}
-          ${toggleRow(pdfOpt.bought, () => setO({ bought: !pdfOpt.bought }), 'Incluir lo ya comprado', 'Sale en gris al final de cada lista')}
+          ${toggleRow(pdfOpt.bought, () => setO({ bought: !pdfOpt.bought }), 'Incluir lo ya comprado', 'Sale en gris al final de cada categoría')}
         </div>
         <p className="note">${pendN + (pendN === 1 ? ' cosa pendiente' : ' cosas pendientes')} · ${fmt(pendT)} €${boughtN2 ? ' · ' + boughtN2 + (boughtN2 === 1 ? ' comprada' : ' compradas') : ''}. Sale en el mismo orden que en la pantalla${pdfOpt.when || pdfOpt.imp ? ' y en horizontal para que quepan las columnas' : ''}. Los enlaces se pueden tocar dentro del PDF.</p>
         <button className="btn-acc" style=${{ justifyContent: 'center', width: '100%', minHeight: '50px' }} onClick=${exportPDF}><${Icon} size="18"><path d="M12 4v11M7 10l5 5 5-5"></path><path d="M5 20h14"></path><//>Crear PDF</button>
         <span className="note" style=${{ textAlign: 'center', marginTop: '-6px' }}>Después podrás guardarlo en Archivos, mandarlo o imprimirlo.</span>
+      <//>`;
+    }
+    if (catEdit) {
+      sheetTitle = 'Categorías';
+      const setK = (patch) => setCatEdit(Object.assign({}, catEdit, patch));
+      sheetBody = html`<${React.Fragment}>
+        ${catEdit.list.filter((k) => catEdit.gone.indexOf(k.id) < 0).map((k) => html`<div className="catrow" key=${k.id}>
+          <input className="inp" aria-label="Nombre de la categoría" maxLength="30" value=${k.name} onChange=${(e) => setK({ list: catEdit.list.map((y) => (y.id === k.id ? { id: y.id, name: e.target.value } : y)) })} />
+          <button className=${catEdit.sure === k.id ? 'sure' : ''} aria-label=${'Borrar ' + k.name} onClick=${() => (catEdit.sure === k.id ? setK({ gone: catEdit.gone.concat([k.id]), sure: null }) : setK({ sure: k.id }))}>${catEdit.sure === k.id ? '¿Seguro?' : 'Borrar'}</button>
+        </div>`)}
+        <div className="fld"><label htmlFor="k-add">Nueva categoría</label><input id="k-add" className="inp" maxLength="30" placeholder="Impresora 3D, periquitos…" value=${catEdit.add} onChange=${(e) => setK({ add: e.target.value })} /></div>
+        <p className="note">Si borras una categoría, sus cosas no se borran: pasan a «Sin categoría». Los cambios se aplican al tocar Guardar.</p>
       <//>`;
     }
     const canDelete = !!((edit && edit.id) || (dEdit && dEdit.id) || (cEdit && cEdit.id));
